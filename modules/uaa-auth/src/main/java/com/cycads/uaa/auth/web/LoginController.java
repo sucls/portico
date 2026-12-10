@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpSession;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -41,12 +42,19 @@ public class LoginController {
                         @RequestParam(required = false) String logout,
                         @RequestParam(required = false) String username,
                         @RequestParam(required = false) String redirect,
-                        Model model) {
+                        Model model,
+                        HttpServletRequest request) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.isAuthenticated()
                 && !(authentication instanceof AnonymousAuthenticationToken) && error == null) {
             return "redirect:" + (isSafe(redirect) ? redirect : properties.getConsolePath());
         }
+
+        // 必须在渲染前把 CSRF 令牌实体化（它会顺带建立会话）。
+        // 原因：登录页整页内联样式，HTML 超过 Tomcat 默认 8KB 响应缓冲后会被提前 flush；
+        // 若等到 th:action 处理时（输出已提交）才去建会话，就会抛
+        // IllegalStateException: Cannot create a session after the response has been committed。
+        materializeCsrfToken(request);
 
         model.addAttribute("title", properties.getTitle());
         model.addAttribute("logoUrl", properties.getLogoUrl());
@@ -86,6 +94,19 @@ public class LoginController {
         model.addAttribute("message", message);
         model.addAttribute("clientId", client_id);
         return "access-denied";
+    }
+
+    /**
+     * 提前触碰 CSRF 令牌，让其背后的会话在响应提交前建立。
+     *
+     * <p>{@code CsrfFilter} 放进 request 的是 {@code LazyCsrfTokenRepository} 的惰性令牌，
+     * 首次取值才会写会话；页面大到需要多次 flush 时，若还等模板里的 {@code th:action}
+     * 去触发，就会因为响应已提交而失败。</p>
+     */
+    private static void materializeCsrfToken(HttpServletRequest request) {
+        if (request.getAttribute(CsrfToken.class.getName()) instanceof CsrfToken token) {
+            token.getToken();
+        }
     }
 
     private static String errorMessage(String error) {
