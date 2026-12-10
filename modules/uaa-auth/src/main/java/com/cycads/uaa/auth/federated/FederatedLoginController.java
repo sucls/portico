@@ -1,6 +1,7 @@
 package com.cycads.uaa.auth.federated;
 
 import com.cycads.uaa.auth.config.UaaProperties;
+import com.cycads.uaa.common.exception.BusinessException;
 import com.cycads.uaa.auth.web.ClientIpResolver;
 import com.cycads.uaa.auth.security.UaaUserDetailsService;
 import com.cycads.uaa.identity.service.LoginLogService;
@@ -62,11 +63,25 @@ public class FederatedLoginController {
         this.properties = properties;
     }
 
+    /**
+     * 发起联邦登录。
+     *
+     * <p>失败情形都用错误页承接而不是抛 500：常见的是身份源刚被停用、标识拼错，
+     * 或上游 discovery 不可达——这些对使用者来说都是「可读的提示」而非白屏。</p>
+     */
     @GetMapping("/{idpCode}/authorize")
-    public void authorize(@PathVariable String idpCode, HttpSession session, HttpServletResponse response)
-            throws IOException {
-        String target = loginService.startUrl(idpCode, session);
-        response.sendRedirect(target);
+    public String authorize(@PathVariable String idpCode, HttpSession session,
+                            HttpServletResponse response, Model model) throws IOException {
+        try {
+            String target = loginService.startUrl(idpCode, session);
+            response.sendRedirect(target);
+            return null;
+        } catch (FederatedLoginException | BusinessException e) {
+            return renderError(model, response, e.getMessage(), "请返回登录页重试，或改用账号密码登录");
+        } catch (RuntimeException e) {
+            log.error("发起联邦登录失败：idp={}", idpCode, e);
+            return renderError(model, response, "无法发起第三方登录：" + e.getMessage(), "详情见服务端日志");
+        }
     }
 
     @GetMapping("/callback/{idpCode}")
