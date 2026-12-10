@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>第三方接入示例</title>
+    <link rel="stylesheet" href="/app.css"/>
+</head>
+<body>
+<div class="wrap">
+    <div class="topbar">
+        <div class="brand">
+            <div class="mark">S</div>
+            <div>
+                <div class="brand-title">第三方接入示例</div>
+                <div class="brand-sub">Spring Boot（未使用 oauth2-client）· 手写 OAuth 2.1 / OIDC</div>
+            </div>
+        </div>
+        <form class="inline" method="post" action="/logout">
+            <button class="btn ghost" type="submit">退出登录</button>
+        </form>
+    </div>
+
+    <div class="alert ok">登录成功：身份来自认证中心签发的 ID Token，本应用只保存令牌与会话，不保存密码。</div>
+
+    <div class="card">
+        <h1 th:text="${claims['name']} ?: ${claims['sub']}">用户名</h1>
+        <p class="muted">
+            <span th:text="${claims['username']} ?: ${claims['sub']}"></span> ·
+            <span th:if="${claims['roles'] == null}" class="muted">无角色</span>
+            <span class="chip" th:each="role : ${claims['roles']}" th:text="${role}"></span>
+        </p>
+        <div class="row" style="margin-top:14px">
+            <a class="btn ghost" th:href="@{/me}">查看原始 claims</a>
+            <a class="btn ghost" th:href="@{/userinfo}">调用 /userinfo</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>本次登录结果</h2>
+        <table>
+            <tr><th>sub</th><td class="mono" th:text="${claims['sub']}"></td></tr>
+            <tr><th>uid</th><td class="mono" th:text="${claims['uid']} ?: '-'"></td></tr>
+            <tr><th>org</th><td class="mono" th:text="${userInfo['org']} ?: '-'"></td></tr>
+            <tr><th>authorities</th>
+                <td class="mono kv"
+                    th:text="${claims['authorities']} != null ? ${#strings.listJoin(claims['authorities'], ', ')} : '-'"></td>
+            </tr>
+            <tr><th>令牌有效期</th>
+                <td>
+                    ID Token 剩余 <span th:text="${remaining}"></span> 秒；
+                    access_token 类型 <span th:text="${tokens['token_type']} ?: 'Bearer'"></span>
+                </td>
+            </tr>
+            <tr><th>scope</th><td class="mono" th:text="${tokens['scope']} ?: ${#strings.listJoin(cfg.scopes, ' ')}"></td></tr>
+            <tr><th>refresh_token</th>
+                <td th:text="${tokens['refresh_token']} != null ? '已签发（本例未演示刷新，见 README）' : '未签发'"></td>
+            </tr>
+        </table>
+    </div>
+</div>
+</body>
+</html>

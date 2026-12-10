@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>接入出错</title>
+    <link rel="stylesheet" href="/app.css"/>
+</head>
+<body>
+<div class="wrap">
+    <div class="topbar">
+        <div class="brand">
+            <div class="mark">S</div>
+            <div>
+                <div class="brand-title">第三方接入示例</div>
+                <div class="brand-sub">Spring Boot（未使用 oauth2-client）· 手写 OAuth 2.1 / OIDC</div>
+            </div>
+        </div>
+    </div>
+    <div class="alert err" th:text="${message}">错误</div>
+    <div class="card">
+        <h1>排查建议</h1>
+        <table>
+            <tr><th>redirect_uri</th><td class="mono kv" th:text="${cfg.redirectUri}"></td></tr>
+            <tr><th>issuer</th><td class="mono kv" th:text="${cfg.issuer}"></td></tr>
+            <tr><th>原始响应</th><td class="mono kv" th:text="${detail} ?: '-'"></td></tr>
+        </table>
+        <p class="muted" style="margin-top:12px">回调地址必须与登记值逐字符一致；授权码 5 分钟内有效；
+            state 不匹配通常是会话 Cookie 丢失。</p>
+        <div class="row" style="margin-top:8px"><a class="btn ghost" th:href="@{/}">返回首页</a></div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Portico 接入测试台</title>
+    <link rel="stylesheet" href="/css/demo.css"/>
+</head>
+<body>
+<div class="wrap">
+
+    <div class="topbar">
+        <div class="brand">
+            <div class="mark">P</div>
+            <div>
+                <div class="brand-title">Portico 接入测试台</div>
+                <div class="brand-sub">模拟的第三方业务系统</div>
+            </div>
+        </div>
+        <form th:if="${view.loggedIn}" th:action="@{/logout}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button class="btn ghost" type="submit">退出登录</button>
+        </form>
+    </div>
+
+    <div class="card" th:unless="${view.loggedIn}">
+        <h1>尚未登录</h1>
+        <p class="muted">
+            本系统没有自己的账号体系。点击下方按钮会跳转到统一认证中心完成登录，
+            成功后携带授权码回调这里，再换取令牌并建立本地会话。
+        </p>
+        <a class="btn" th:href="@{/oauth2/authorization/uaa}">使用 Portico 账号登录</a>
+        <ul class="steps">
+            <li>重定向到 <code>/oauth2/authorize</code>，携带 client_id、scope、state</li>
+            <li>在认证中心输入账号密码，可选择性确认授权范围</li>
+            <li>回调 <code>/login/oauth2/code/uaa</code>，换取 access_token 与 id_token</li>
+            <li>令牌验签通过后建立本系统会话，展示用户身份</li>
+        </ul>
+    </div>
+
+    <div th:if="${view.loggedIn}">
+
+        <div class="card user-card">
+            <div class="avatar" th:text="${#strings.substring(view.displayName, 0, 1)}">A</div>
+            <div class="user-meta">
+                <div class="user-name" th:text="${view.displayName}">平台管理员</div>
+                <div class="user-sub">sub：<span th:text="${view.username}">admin</span></div>
+                <div class="tags">
+                    <span class="tag" th:each="role : ${view.roles}" th:text="'ROLE_' + ${role}">ROLE_ADMIN</span>
+                    <span class="tag" th:if="${#lists.isEmpty(view.roles)}">未携带角色声明</span>
+                </div>
+            </div>
+            <a class="btn" th:href="@{/profile}">查看令牌</a>
+        </div>
+
+        <div class="grid">
+            <a class="card link-card" th:href="@{/profile}">
+                <div class="link-title">令牌与声明</div>
+                <div class="muted">查看 ID Token 原文、访问令牌摘要与全部 claims</div>
+            </a>
+            <a class="card link-card" th:href="@{/demo/service-token}">
+                <div class="link-title">服务间调用</div>
+                <div class="muted">用 client_credentials 直接换取机器令牌</div>
+            </a>
+        </div>
+
+        <div class="card">
+            <h2>API 调用示例</h2>
+            <p class="muted">
+                本系统的 <code>/api/**</code> 是无状态资源服务器，需要携带 Bearer 令牌。
+                可在「令牌与声明」页复制 access_token 后执行：
+            </p>
+            <pre>curl -H "Authorization: Bearer &lt;access_token&gt;" http://localhost:9200/api/orders
+
+curl -H "Authorization: Bearer &lt;access_token&gt;" http://localhost:9200/api/whoami
+
+curl -H "Authorization: Bearer &lt;access_token&gt;" http://localhost:9200/api/admin/stats</pre>
+            <p class="muted" style="margin-top: 10px">
+                第三个接口要求 <code>ROLE_ADMIN</code>；若令牌来自非管理员账号会返回 403，可验证角色映射是否生效。
+            </p>
+        </div>
+    </div>
+
+    <div class="foot">
+        <span>issuer</span><code th:text="${issuer}">http://localhost:9100</code>
+        <span>client_id</span><code th:text="${clientId}">demo-app</code>
+    </div>
+</div>
+</body>
+</html>

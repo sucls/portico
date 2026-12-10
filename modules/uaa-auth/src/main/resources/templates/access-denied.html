@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${title} + ' · 访问受限'">统一认证中心 · 访问受限</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f1f5f9;
+            font-family: "PingFang SC", "Microsoft YaHei", -apple-system, "Segoe UI", sans-serif;
+            color: #0f172a;
+            padding: 24px;
+        }
+
+        .card {
+            max-width: 480px;
+            width: 100%;
+            background: #fff;
+            border-radius: 16px;
+            padding: 40px 34px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, .1);
+        }
+
+        .icon {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            background: #fef2f2;
+            color: #dc2626;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        h1 { font-size: 19px; margin: 0 0 10px; }
+        p { color: #64748b; font-size: 13px; line-height: 1.9; margin: 0 0 6px; }
+        .client { font-size: 12px; color: #94a3b8; margin-top: 8px; }
+
+        a.button {
+            display: inline-block;
+            margin-top: 26px;
+            padding: 10px 22px;
+            border-radius: 10px;
+            background: #2563eb;
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 8v5"/>
+            <path d="M12 16h.01"/>
+        </svg>
+    </div>
+    <h1>访问受限</h1>
+    <p th:text="${message}">您无权访问该资源。</p>
+    <div class="client" th:if="${clientId}" th:text="'应用标识：' + ${clientId}"></div>
+    <a class="button" th:href="@{/}">返回平台首页</a>
+</div>
+</body>
+</html>

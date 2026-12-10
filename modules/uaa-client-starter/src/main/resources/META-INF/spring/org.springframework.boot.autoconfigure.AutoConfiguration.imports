@@ -1,0 +1,2 @@
+com.cycads.uaa.client.UaaClientAutoConfiguration
+com.cycads.uaa.client.UaaSsoLogoutAutoConfiguration

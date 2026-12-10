@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>统一认证中心</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231E3A5F'/%3E%3Cpath d='M16 7l7 3.5v5c0 4.5-3 7.5-7 9.5-4-2-7-5-7-9.5v-5z' fill='none' stroke='%23D8B575' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='15' r='2.4' fill='%23D8B575'/%3E%3C/svg%3E">
+<script src="https://fastly.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" defer></script>
+<style>
+  :root{
+    --bg:#F3F5F9; --surface:#FFFFFF; --surface2:#F7F9FC; --surface3:#EEF2F7;
+    --line:#E4E9F1; --line2:#D4DCE8;
+    --text:#1B2433; --muted:#5E6A7E; --muted2:#98A2B3;
+    --navy:#1E3A5F; --navy2:#2B4C8C;
+    --gold:#B8893D; --gold2:#D8B575; --teal:#1E9C86; --blue:#3563C9;
+    --red:#CE3D22; --green:#12876C;
+    --radius:16px;
+    --shadow:0 8px 24px rgba(27,36,51,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+    background:var(--bg); color:var(--text); min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input{font-family:inherit}
+  .hidden{display:none!important}
+
+  /* ===== 背景装饰（浅色） ===== */
+  .bg-decor{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+  .bg-decor::before{
+    content:"";position:absolute;inset:0;
+    background:
+      radial-gradient(900px 520px at 10% -10%, rgba(53,99,201,.10), transparent 60%),
+      radial-gradient(800px 480px at 105% 10%, rgba(184,137,61,.10), transparent 55%),
+      linear-gradient(180deg, #F6F8FC 0%, var(--bg) 100%);
+  }
+
+  /* ===== 登录视图 ===== */
+  .view{position:relative;z-index:1}
+  #view-login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 20px}
+  .login-shell{
+    display:grid;grid-template-columns:1.05fr 1fr;gap:0;
+    width:min(1080px,100%);background:var(--surface);
+    border:1px solid var(--line);border-radius:24px;overflow:hidden;
+    box-shadow:var(--shadow);
+  }
+
+  /* 左侧品牌 */
+  .brand-panel{
+    padding:52px 46px;position:relative;overflow:hidden;
+    background:linear-gradient(160deg,#F2F6FC 0%,#EAF1F8 100%);
+    border-right:1px solid var(--line);display:flex;flex-direction:column;
+  }
+  .brand-panel::after{content:"";position:absolute;right:-90px;top:-90px;width:260px;height:260px;border:1px solid rgba(30,58,95,.12);border-radius:50%}
+  .brand-panel::before{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border:1px solid rgba(30,58,95,.16);border-radius:50%}
+  .brand-logo{display:flex;align-items:center;gap:12px;margin-bottom:56px}
+  .brand-logo .mark{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(140deg,var(--navy),var(--navy2))}
+  .brand-logo .mark svg{width:22px;height:22px;stroke:var(--gold2)}
+  .brand-logo .name{font-size:17px;font-weight:600;letter-spacing:.12em}
+  .brand-logo .sub{font-size:11px;color:var(--muted2);letter-spacing:.18em;margin-top:2px}
+  .brand-title{font-size:34px;font-weight:700;line-height:1.35;letter-spacing:.04em;color:var(--navy)}
+  .brand-title em{font-style:normal;color:var(--gold)}
+  .brand-desc{margin-top:16px;color:var(--muted);font-size:14px;line-height:1.9;max-width:380px}
+  .feature-list{margin-top:40px;display:flex;flex-direction:column;gap:22px}
+  .feature{display:flex;gap:14px;align-items:flex-start}
+  .feature .ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);flex:none}
+  .feature .ico svg{width:19px;height:19px;stroke:var(--navy2)}
+  .feature h4{font-size:14px;font-weight:600;margin-bottom:4px}
+  .feature p{font-size:12.5px;color:var(--muted);line-height:1.7}
+  .brand-bottom{margin-top:auto;padding-top:44px;display:flex;flex-wrap:wrap;gap:10px}
+  .chip{font-size:11.5px;color:var(--muted);border:1px solid var(--line2);background:var(--surface);padding:6px 12px;border-radius:999px;letter-spacing:.06em}
+
+  /* 右侧表单 */
+  .login-panel{padding:52px 48px;display:flex;flex-direction:column;justify-content:center}
+  .login-card h2{font-size:24px;font-weight:700}
+  .login-card .sub{margin-top:8px;color:var(--muted);font-size:13.5px}
+  .tabs{display:flex;gap:6px;margin:28px 0 22px;background:var(--surface3);border:1px solid var(--line);border-radius:12px;padding:4px}
+  .tabs button{flex:1;padding:10px 0;border-radius:9px;font-size:13.5px;color:var(--muted);transition:all .25s}
+  .tabs button.active{background:var(--surface);color:var(--navy);font-weight:600;box-shadow:0 2px 8px rgba(27,36,51,.08)}
+  .field{margin-bottom:18px}
+  .field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:8px}
+  .input-wrap{position:relative;display:flex;align-items:center}
+  .input-wrap svg.lead{position:absolute;left:14px;width:17px;height:17px;stroke:var(--muted2);pointer-events:none}
+  .input-wrap input{
+    width:100%;height:46px;background:var(--surface);border:1px solid var(--line2);
+    border-radius:12px;padding:0 44px 0 42px;color:var(--text);font-size:14px;outline:none;transition:border-color .2s, box-shadow .2s;
+  }
+  .input-wrap input::placeholder{color:var(--muted2)}
+  .input-wrap input:focus{border-color:var(--navy2);box-shadow:0 0 0 3px rgba(43,76,140,.14)}
+  .input-wrap .eye{position:absolute;right:12px;width:34px;height:34px;display:grid;place-items:center;border-radius:8px}
+  .input-wrap .eye svg{width:18px;height:18px;stroke:var(--muted2)}
+  .input-wrap .eye:hover svg{stroke:var(--text)}
+  .row-between{display:flex;align-items:center;justify-content:space-between;margin:4px 0 22px;font-size:13px}
+  .remember{display:flex;align-items:center;gap:8px;color:var(--muted);cursor:pointer;user-select:none}
+  .remember input{accent-color:var(--navy2);width:15px;height:15px}
+  .link{color:var(--navy2);font-size:13px}
+  .link:hover{text-decoration:underline}
+  .btn-primary{
+    width:100%;height:48px;border-radius:12px;font-size:15px;font-weight:600;letter-spacing:.08em;
+    background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;transition:filter .2s, transform .1s;
+  }
+  .btn-primary:hover{filter:brightness(1.08)}
+  .btn-primary:active{transform:scale(.99)}
+  .btn-primary.loading{opacity:.7;pointer-events:none}
+  .sms-row{display:flex;gap:10px}
+  .sms-row input{flex:1}
+  .btn-code{flex:none;width:128px;height:46px;border-radius:12px;border:1px solid var(--line2);color:var(--navy2);font-size:13px;transition:background .2s}
+  .btn-code:disabled{color:var(--muted2);border-color:var(--line);cursor:not-allowed}
+  .divider{display:flex;align-items:center;gap:14px;margin:28px 0 18px;color:var(--muted2);font-size:12px}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+  .third-row{display:flex;gap:12px}
+  .third{flex:1;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--muted);transition:border-color .2s,color .2s}
+  .third:hover{border-color:var(--line2);color:var(--text)}
+  .third svg{width:18px;height:18px;stroke:var(--muted)}
+  .login-foot{margin-top:34px;text-align:center;font-size:12px;color:var(--muted2)}
+
+  /* ===== 顶部导航 ===== */
+  .topbar{
+    position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:22px;
+    padding:14px 32px;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar .brand{display:flex;align-items:center;gap:11px}
+  .topbar .brand .mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(140deg,var(--navy),var(--navy2))}
+  .topbar .brand .mark svg{width:18px;height:18px;stroke:var(--gold2)}
+  .topbar .brand .t{font-size:15px;font-weight:600;letter-spacing:.06em}
+  .topbar .brand .t small{display:block;font-size:10px;color:var(--muted2);letter-spacing:.16em;font-weight:400}
+  .main-nav{display:flex;gap:4px;margin-left:12px}
+  .main-nav button{padding:9px 18px;border-radius:10px;font-size:14px;color:var(--muted);position:relative;transition:color .2s,background .2s}
+  .main-nav button.active{color:var(--navy);font-weight:600;background:var(--surface3)}
+  .global-search{margin-left:18px;flex:1;max-width:360px;position:relative}
+  .global-search input{width:100%;height:38px;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:0 14px 0 38px;color:var(--text);font-size:13px;outline:none}
+  .global-search svg{position:absolute;left:13px;top:11px;width:16px;height:16px;stroke:var(--muted2)}
+  .top-actions{margin-left:auto;display:flex;align-items:center;gap:16px}
+  .icon-btn{position:relative;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line)}
+  .icon-btn svg{width:18px;height:18px;stroke:var(--muted)}
+  .icon-btn .dot{position:absolute;top:9px;right:10px;width:7px;height:7px;border-radius:50%;background:var(--red)}
+  .user-chip{position:relative}
+  .user-chip .chip-btn{display:flex;align-items:center;gap:11px;padding:5px 12px 5px 5px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+  .avatar{width:30px;height:30px;border-radius:9px;background:linear-gradient(140deg,var(--teal),#16796A);display:grid;place-items:center;font-size:13px;font-weight:600;color:#fff}
+  .user-chip .meta{text-align:left}
+  .user-chip .meta b{font-size:13px;display:block}
+  .user-chip .meta span{font-size:11px;color:var(--muted2)}
+  .dropdown{position:absolute;right:0;top:50px;width:200px;background:var(--surface);border:1px solid var(--line2);border-radius:13px;padding:6px;box-shadow:var(--shadow);z-index:20}
+  .dropdown button{width:100%;text-align:left;padding:10px 12px;border-radius:9px;font-size:13px;color:var(--muted);display:flex;gap:10px;align-items:center}
+  .dropdown button:hover{background:var(--surface2);color:var(--text)}
+  .dropdown button svg{width:16px;height:16px;stroke:currentColor}
+
+  /* ===== 主页 ===== */
+  .portal-main{width:min(1180px,100%);margin:0 auto;padding:28px 32px 60px;display:flex;flex-direction:column;gap:24px}
+  .welcome-card{
+    display:flex;align-items:center;gap:22px;padding:28px 30px;border-radius:var(--radius);
+    background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;
+  }
+  .welcome-card .avatar-lg{width:60px;height:60px;border-radius:18px;background:rgba(255,255,255,.15);display:grid;place-items:center;font-size:22px;font-weight:600;color:var(--gold2)}
+  .welcome-card .greet{font-size:21px;font-weight:700}
+  .welcome-card .org{margin-top:6px;color:rgba(255,255,255,.75);font-size:13px}
+  .welcome-card .org b{color:#fff;font-weight:500}
+  .welcome-card .stats{margin-left:auto;display:flex;gap:34px}
+  .welcome-card .stat .num{font-size:22px;font-weight:700}
+  .welcome-card .stat .lab{font-size:12px;color:rgba(255,255,255,.7);margin-top:4px}
+
+  .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .stat-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow)}
+  .stat-card .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .stat-card .lab{font-size:13px;color:var(--muted)}
+  .stat-card .ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center}
+  .stat-card .ico svg{width:19px;height:19px}
+  .stat-card .num{font-size:26px;font-weight:700;letter-spacing:.01em}
+  .stat-card .delta{font-size:12px;margin-top:6px}
+  .delta.up{color:var(--green)}
+  .delta.down{color:var(--red)}
+
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px 26px;box-shadow:var(--shadow)}
+  .panel-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:20px}
+  .panel-head h3{font-size:16px;font-weight:600}
+  .panel-head .hint{font-size:12px;color:var(--muted2)}
+  .grid-84{display:grid;grid-template-columns:1.6fr 1fr;gap:24px}
+  .grid-75{display:grid;grid-template-columns:1.3fr 1fr;gap:24px}
+  #homeChart{width:100%;height:260px}
+  .chart-fallback{height:260px;display:grid;place-items:center;color:var(--muted2);font-size:13px}
+
+  .announce-list{display:flex;flex-direction:column;gap:4px}
+  .announce{padding:14px 0;border-bottom:1px solid var(--line)}
+  .announce:last-child{border-bottom:none}
+  .announce .title{font-size:13.5px;line-height:1.6}
+  .announce .meta{margin-top:6px;font-size:11.5px;color:var(--muted2);display:flex;gap:10px}
+  .tag-line{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--gold)}
+  .tag-line i{width:5px;height:5px;border-radius:50%;background:var(--gold)}
+
+  .todo-list{display:flex;flex-direction:column}
+  .todo-item{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .todo-item:last-child{border-bottom:none}
+  .todo-item .dot-t{width:8px;height:8px;border-radius:50%;flex:none}
+  .todo-item .txt{font-size:13.5px;flex:1}
+  .todo-item .txt small{display:block;color:var(--muted2);font-size:11.5px;margin-top:3px}
+  .todo-item .prio{font-size:11px;padding:4px 10px;border-radius:999px}
+  .prio.high{background:rgba(206,61,34,.1);color:var(--red)}
+  .prio.mid{background:rgba(184,137,61,.12);color:var(--gold)}
+
+  .recent-list{display:flex;flex-direction:column}
+  .recent-item{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+  .recent-item:last-child{border-bottom:none}
+  .recent-item .ico{width:36px;height:36px;border-radius:10px;background:var(--surface2);display:grid;place-items:center;flex:none}
+  .recent-item .ico svg{width:17px;height:17px;stroke:var(--navy2)}
+  .recent-item .name{font-size:13.5px}
+  .recent-item .time{margin-left:auto;font-size:12px;color:var(--muted2)}
+
+  /* ===== 应用页 ===== */
+  .app-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+  .app-card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:20px 18px;transition:border-color .2s, transform .15s;display:flex;flex-direction:column;gap:12px}
+  .app-card:hover{border-color:var(--line2);transform:translateY(-2px)}
+  .app-card .tile{width:42px;height:42px;border-radius:12px;display:grid;place-items:center}
+  .app-card .tile svg{width:21px;height:21px}
+  .app-card h4{font-size:14px;font-weight:600}
+  .app-card p{font-size:12px;color:var(--muted);line-height:1.6}
+  .app-card .tag{margin-top:auto;display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted2)}
+  .app-card .tag i{width:6px;height:6px;border-radius:50%;display:inline-block}
+
+  /* ===== Toast ===== */
+  #toast{position:fixed;left:50%;bottom:42px;transform:translateX(-50%) translateY(20px);z-index:100;background:var(--navy);color:#fff;padding:12px 20px;border-radius:12px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .25s, transform .25s;box-shadow:0 16px 40px rgba(0,0,0,.25)}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  #toast.err{background:var(--red)}
+
+  /* ===== 响应式 ===== */
+  @media (max-width: 1024px){
+    .app-grid{grid-template-columns:repeat(3,1fr)}
+    .grid-84,.grid-75{grid-template-columns:1fr}
+  }
+  @media (max-width: 860px){
+    .login-shell{grid-template-columns:1fr}
+    .brand-panel{display:none}
+    .login-panel{padding:36px 26px}
+    .app-grid{grid-template-columns:repeat(2,1fr)}
+    .stat-row{grid-template-columns:repeat(2,1fr)}
+    .welcome-card{flex-direction:column;align-items:flex-start}
+    .welcome-card .stats{margin-left:0;flex-wrap:wrap}
+    .global-search{display:none}
+    .main-nav{display:none}
+  }
+  @media (max-width: 480px){
+    .app-grid{grid-template-columns:1fr}
+    .stat-row{grid-template-columns:1fr}
+    .topbar{padding:12px 18px}
+    .portal-main{padding:20px 18px 40px}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-decor" aria-hidden="true"></div>
+
+<!-- ========== 登录视图 ========== -->
+<section id="view-login" class="view">
+  <div class="login-shell">
+    <aside class="brand-panel">
+      <div class="brand-logo">
+        <div class="mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round">
+            <path d="M12 3l7 3.5v5c0 4.2-2.9 7-7 8.9-4.1-1.9-7-4.7-7-8.9v-5z"/>
+            <circle cx="12" cy="11.5" r="2.2"/>
+          </svg>
+        </div>
+        <div>
+          <div class="name">统一认证中心</div>
+          <div class="sub">UNIFIED SSO</div>
+        </div>
+      </div>
+
+      <h1 class="brand-title">一个入口，<br>访问<em>全部业务系统</em></h1>
+      <p class="brand-desc">统一身份认证中心为各业务平台提供集中登录、单点授权与安全审计能力，一次认证，通行内网所有授权应用。</p>
+
+      <div class="feature-list">
+        <div class="feature">
+          <div class="ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/>
+            </svg>
+          </div>
+          <div><h4>单点登录 SSO</h4><p>一次登录即可访问全部已授权应用，无需重复输入账号密码。</p></div>
+        </div>
+        <div class="feature">
+          <div class="ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </div>
+          <div><h4>分级授权</h4><p>按部门、角色与数据范围分配应用访问权限，全程留痕可审计。</p></div>
+        </div>
+        <div class="feature">
+          <div class="ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/>
+            </svg>
+          </div>
+          <div><h4>安全审计</h4><p>登录行为、授权变更与异常访问实时记录，支持溯源追溯。</p></div>
+        </div>
+      </div>
+
+      <div class="brand-bottom">
+        <span class="chip">OIDC</span><span class="chip">OAuth 2.0</span><span class="chip">CAS</span><span class="chip">SAML 2.0</span>
+      </div>
+    </aside>
+
+    <div class="login-panel">
+      <div class="login-card">
+        <h2>欢迎登录</h2>
+        <p class="sub">统一身份认证 · 单点登录入口</p>
+
+        <div class="tabs" role="tablist">
+          <button type="button" class="active" data-tab="pwd">账号密码登录</button>
+          <button type="button" data-tab="sms">短信验证码登录</button>
+        </div>
+
+        <form id="loginForm" novalidate>
+          <div id="tab-pwd">
+            <div class="field">
+              <label for="username">账号</label>
+              <div class="input-wrap">
+                <svg class="lead" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>
+                <input id="username" type="text" placeholder="请输入工号 / 账号" autocomplete="username">
+              </div>
+            </div>
+            <div class="field">
+              <label for="password">密码</label>
+              <div class="input-wrap">
+                <svg class="lead" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <input id="password" type="password" placeholder="请输入登录密码" autocomplete="current-password">
+                <button type="button" class="eye" id="togglePwd" aria-label="显示或隐藏密码">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="tab-sms" class="hidden">
+            <div class="field">
+              <label for="phone">手机号</label>
+              <div class="input-wrap">
+                <svg class="lead" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+                <input id="phone" type="tel" placeholder="请输入手机号" autocomplete="tel">
+              </div>
+            </div>
+            <div class="field">
+              <label for="smsCode">验证码</label>
+              <div class="sms-row">
+                <div class="input-wrap">
+                  <svg class="lead" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/></svg>
+                  <input id="smsCode" type="text" placeholder="6 位验证码">
+                </div>
+                <button type="button" class="btn-code" id="sendCode">获取验证码</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="row-between">
+            <label class="remember"><input type="checkbox" checked> 记住我</label>
+            <button type="button" class="link" id="forgotBtn">忘记密码？</button>
+          </div>
+
+          <button type="submit" class="btn-primary" id="loginBtn">登 录</button>
+        </form>
+
+        <div class="divider">其他登录方式</div>
+        <div class="third-row">
+          <button class="third" data-login="数字证书">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            数字证书
+          </button>
+          <button class="third" data-login="扫码登录">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 17h4v4h-4z"/></svg>
+            扫码登录
+          </button>
+          <button class="third" data-login="政务网认证">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-7-10a7 7 0 0 1 14 0c0 5.5-7 10-7 10z"/><circle cx="12" cy="11" r="2.5"/></svg>
+            政务网
+          </button>
+        </div>
+
+        <p class="login-foot">© 2026 统一认证中心 · 页面为演示原型，数据均为示例</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 登录后区域 ========== -->
+<section id="view-app" class="view hidden">
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round">
+          <path d="M12 3l7 3.5v5c0 4.2-2.9 7-7 8.9-4.1-1.9-7-4.7-7-8.9v-5z"/><circle cx="12" cy="11.5" r="2.2"/>
+        </svg>
+      </div>
+      <div class="t">统一认证中心<small>APPLICATION PORTAL</small></div>
+    </div>
+
+    <nav class="main-nav">
+      <button data-nav="home" class="active">主页</button>
+      <button data-nav="apps">我的应用</button>
+    </nav>
+
+    <div class="global-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="searchInput" type="text" placeholder="搜索应用名称…">
+    </div>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="bellBtn" aria-label="通知">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+        <span class="dot"></span>
+      </button>
+      <div class="user-chip">
+        <button class="chip-btn" id="userChip">
+          <span class="avatar">张</span>
+          <span class="meta"><b>张明远</b><span>系统管理员</span></span>
+        </button>
+        <div class="dropdown hidden" id="userMenu">
+          <button id="profileBtn"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>个人中心</button>
+          <button id="pwdBtn"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>修改密码</button>
+          <button id="logoutBtn"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>退出登录</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="portal-main">
+    <!-- ===== 主页 ===== -->
+    <div id="page-home">
+      <section class="welcome-card">
+        <div class="avatar-lg">张</div>
+        <div>
+          <div class="greet" id="greet">下午好，张明远</div>
+          <div class="org">所属单位：<b>统计信息化处</b>　·　角色：<b>系统管理员</b>　·　最近登录：<b>本机 Chrome · 10:24</b></div>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="num">10</div><div class="lab">可访问应用</div></div>
+          <div class="stat"><div class="num">28</div><div class="lab">本月登录次数</div></div>
+          <div class="stat"><div class="num">优</div><div class="lab">账号安全评级</div></div>
+        </div>
+      </section>
+
+      <section class="stat-row" style="margin-top:24px">
+        <div class="stat-card">
+          <div class="top"><span class="lab">今日访问量</span><div class="ico" style="background:rgba(53,99,201,.12)"><svg viewBox="0 0 24 24" fill="none" stroke="#3563C9" stroke-width="1.8" stroke-linecap="round"><path d="M3 17l5-5 4 3 6-7"/><path d="M15 8h3v3"/></svg></div></div>
+          <div class="num">1,284</div><div class="delta up">▲ 较昨日 +12.6%</div>
+        </div>
+        <div class="stat-card">
+          <div class="top"><span class="lab">在线应用</span><div class="ico" style="background:rgba(30,156,134,.12)"><svg viewBox="0 0 24 24" fill="none" stroke="#1E9C86" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div></div>
+          <div class="num">10</div><div class="delta up">全部运行正常</div>
+        </div>
+        <div class="stat-card">
+          <div class="top"><span class="lab">待办事项</span><div class="ico" style="background:rgba(184,137,61,.14)"><svg viewBox="0 0 24 24" fill="none" stroke="#B8893D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div></div>
+          <div class="num">3</div><div class="delta down">2 项待处理</div>
+        </div>
+        <div class="stat-card">
+          <div class="top"><span class="lab">安全告警</span><div class="ico" style="background:rgba(206,61,34,.12)"><svg viewBox="0 0 24 24" fill="none" stroke="#CE3D22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M12 8v4M12 15.5v.5"/></svg></div></div>
+          <div class="num">1</div><div class="delta down">1 台未信任设备</div>
+        </div>
+      </section>
+
+      <section class="grid-84" style="margin-top:24px">
+        <div class="panel">
+          <div class="panel-head"><h3>访问趋势</h3><span class="hint">近 24 小时 · 登录 / 访问</span></div>
+          <div id="homeChart" class="chart-fallback">图表库加载失败，请检查网络后刷新</div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>公告通知</h3><span class="hint">3 条最新</span></div>
+          <div class="announce-list" id="announceList"></div>
+        </div>
+      </section>
+
+      <section class="grid-75" style="margin-top:24px">
+        <div class="panel">
+          <div class="panel-head"><h3>最近访问</h3><span class="hint">按时间倒序</span></div>
+          <div class="recent-list" id="recentList"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>待办事项</h3><span class="hint">需要您处理</span></div>
+          <div class="todo-list" id="todoList"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===== 应用页 ===== -->
+    <div id="page-apps" class="hidden">
+      <section class="panel">
+        <div class="panel-head"><h3>我的应用</h3><span class="hint" id="appCount">共 10 个应用</span></div>
+        <div class="app-grid" id="appGrid"></div>
+      </section>
+    </div>
+  </main>
+</section>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var APPS = [
+    { id:"app1",  name:"数据处理平台", desc:"采集、清洗与加工业务数据", cat:"业务系统", color:"#1E9C86",
+      icon:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>' },
+    { id:"app2",  name:"统计台账管理", desc:"台账登记、归档与口径核对", cat:"业务系统", color:"#3563C9",
+      icon:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 12h6M9 16h6"/></svg>' },
+    { id:"app3",  name:"执法监督平台", desc:"案件立案、处罚与整改跟踪", cat:"业务系统", color:"#CE3D22",
+      icon:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>' },
+    { id:"app4",  name:"调查队伍管理", desc:"人员档案、培训与下沉走访", cat:"内部系统", color:"#B8893D",
+      icon:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c1-3 3.5-4.5 6-4.5s5 1.5 6 4.5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 15.5c2.2.3 3.8 1.7 4.6 4.5"/></svg>' },
+    { id:"app5",  name:"共享交换服务", desc:"跨部门数据供需与接口调度", cat:"平台服务", color:"#1E9C86",
+      icon:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10l-3-3M17 16H7l3 3"/></svg>' },
+    { id:"app6",  name:"指标监测预警", desc:"核心指标阈值监控与异动提醒", cat:"监测分析", color:"#3563C9",
+      icon:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M3 17l5-5 4 3 6-7"/><path d="M15 8h3v3"/></svg>' },
+    { id:"app7",  name:"重点企业画像", desc:"龙头企业经营与产业链分析", cat:"监测分析", color:"#B8893D",
+      icon:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-5h6v5"/></svg>' },
+    { id:"app8",  name:"统计资料中心", desc:"年鉴、公报与专项报告检索", cat:"知识服务", color:"#1E9C86",
+      icon:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>' },
+    { id:"app9",  name:"审计日志平台", desc:"登录、授权与操作行为追溯", cat:"安全运维", color:"#CE3D22",
+      icon:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>' },
+    { id:"app10", name:"系统管理后台", desc:"账号、角色、权限与字典配置", cat:"安全运维", color:"#5E6A7E",
+      icon:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>' }
+  ];
+
+  var RECENT = [
+    { id:"app1", time:"10:24" }, { id:"app6", time:"09:41" },
+    { id:"app2", time:"昨天 16:08" }, { id:"app8", time:"昨天 11:52" },
+    { id:"app3", time:"周二 15:30" }
+  ];
+
+  var ANNOUNCE = [
+    { title:"关于开展三季度统计数据质量核查的通知", meta:"信息化处 · 09-12", tag:"通知" },
+    { title:"认证系统于本周六 22:00–24:00 例行维护，期间可能短暂无法登录", meta:"运维组 · 09-11", tag:"维护" },
+    { title:"新版指标监测预警功能已上线，欢迎使用反馈", meta:"产品组 · 09-09", tag:"更新" }
+  ];
+
+  var TODOS = [
+    { txt:"审批新账号开通申请", sub:"3 个申请待确认", prio:"high", label:"高" },
+    { txt:"确认未信任登录设备", sub:"1 台设备在 7 日内登录过", prio:"high", label:"高" },
+    { txt:"更新重点企业监测台账", sub:"涉及 12 家规上企业", prio:"mid", label:"中" }
+  ];
+
+  /* ---------- Toast ---------- */
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+  function toast(msg, isErr){
+    toastEl.textContent = msg;
+    toastEl.className = "show" + (isErr ? " err" : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.className = ""; }, 2200);
+  }
+
+  /* ---------- 视图切换 ---------- */
+  var loginView = document.getElementById("view-login");
+  var appView = document.getElementById("view-app");
+  var pageHome = document.getElementById("page-home");
+  var pageApps = document.getElementById("page-apps");
+  var navBtns = document.querySelectorAll(".main-nav button");
+
+  function showLogin(){
+    loginView.classList.remove("hidden");
+    appView.classList.add("hidden");
+    document.getElementById("userMenu").classList.add("hidden");
+  }
+  function showPage(name){
+    pageHome.classList.toggle("hidden", name !== "home");
+    pageApps.classList.toggle("hidden", name !== "apps");
+    navBtns.forEach(function(b){ b.classList.toggle("active", b.dataset.nav === name); });
+    if(name === "home") initChart();
+  }
+  function enterApp(){
+    loginView.classList.add("hidden");
+    appView.classList.remove("hidden");
+    showPage("home");
+  }
+
+  /* ---------- 登录：标签切换 ---------- */
+  var tabs = document.querySelectorAll(".tabs button");
+  tabs.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      tabs.forEach(function(b){ b.classList.remove("active"); });
+      btn.classList.add("active");
+      var t = btn.dataset.tab;
+      document.getElementById("tab-pwd").classList.toggle("hidden", t !== "pwd");
+      document.getElementById("tab-sms").classList.toggle("hidden", t !== "sms");
+    });
+  });
+
+  var pwdInput = document.getElementById("password");
+  document.getElementById("togglePwd").addEventListener("click", function(){
+    pwdInput.type = pwdInput.type === "password" ? "text" : "password";
+  });
+
+  var sendCodeBtn = document.getElementById("sendCode");
+  var countdown = 0;
+  sendCodeBtn.addEventListener("click", function(){
+    if(countdown > 0) return;
+    var phone = document.getElementById("phone").value.trim();
+    if(!/^1\d{10}$/.test(phone)){ toast("请输入正确的手机号", true); return; }
+    countdown = 60;
+    sendCodeBtn.disabled = true;
+    var tick = setInterval(function(){
+      countdown--;
+      if(countdown <= 0){ clearInterval(tick); sendCodeBtn.disabled = false; sendCodeBtn.textContent = "获取验证码"; }
+      else { sendCodeBtn.textContent = countdown + "s 后重发"; }
+    }, 1000);
+    toast("验证码已发送（演示）");
+  });
+
+  var loginForm = document.getElementById("loginForm");
+  var loginBtn = document.getElementById("loginBtn");
+  loginForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var activeTab = document.querySelector(".tabs button.active").dataset.tab;
+    if(activeTab === "pwd"){
+      var u = document.getElementById("username").value.trim();
+      var p = pwdInput.value.trim();
+      if(!u || !p){ toast("请输入账号和密码", true); return; }
+    } else {
+      var ph = document.getElementById("phone").value.trim();
+      var sc = document.getElementById("smsCode").value.trim();
+      if(!/^1\d{10}$/.test(ph)){ toast("请输入正确的手机号", true); return; }
+      if(!/^\d{6}$/.test(sc)){ toast("请输入 6 位验证码", true); return; }
+    }
+    loginBtn.classList.add("loading");
+    loginBtn.textContent = "正在登录…";
+    setTimeout(function(){
+      loginBtn.classList.remove("loading");
+      loginBtn.textContent = "登 录";
+      enterApp();
+      toast("登录成功，欢迎回来");
+    }, 900);
+  });
+
+  document.getElementById("forgotBtn").addEventListener("click", function(){ toast("请联系系统管理员重置密码（演示）"); });
+  document.querySelectorAll(".third").forEach(function(btn){
+    btn.addEventListener("click", function(){ toast("「" + btn.dataset.login + "」入口演示中"); });
+  });
+
+  /* ---------- 应用渲染 ---------- */
+  var grid = document.getElementById("appGrid");
+  var countEl = document.getElementById("appCount");
+  function renderApps(filter){
+    filter = (filter || "").trim().toLowerCase();
+    var list = APPS.filter(function(a){ return !filter || a.name.toLowerCase().indexOf(filter) >= 0 || a.desc.toLowerCase().indexOf(filter) >= 0; });
+    grid.innerHTML = "";
+    list.forEach(function(a){
+      var card = document.createElement("div");
+      card.className = "app-card";
+      card.innerHTML =
+        '<div class="tile" style="background:' + a.color + "1f" + '">' +
+          '<span style="color:' + a.color + '">' + a.icon + "</span>" + "</div>" +
+        "<div><h4>" + a.name + "</h4><p>" + a.desc + "</p></div>" +
+        '<span class="tag"><i style="background:' + a.color + '"></i>' + a.cat + "</span>";
+      card.addEventListener("click", function(){ toast("正在进入「" + a.name + "」（演示）"); });
+      grid.appendChild(card);
+    });
+    countEl.textContent = "共 " + list.length + " 个应用";
+    if(list.length === 0){
+      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted2);padding:30px 0">未找到匹配的应用</div>';
+    }
+  }
+  renderApps("");
+
+  /* ---------- 主页列表 ---------- */
+  var recentList = document.getElementById("recentList");
+  RECENT.forEach(function(r){
+    var app = APPS.find(function(a){ return a.id === r.id; });
+    if(!app) return;
+    var item = document.createElement("div");
+    item.className = "recent-item";
+    item.innerHTML =
+      '<div class="ico">' + app.icon + "</div>" +
+      '<div><div class="name">' + app.name + "</div><div style='font-size:11.5px;color:var(--muted2)'>" + app.cat + "</div></div>" +
+      '<span class="time">' + r.time + "</span>";
+    item.addEventListener("click", function(){ toast("正在进入「" + app.name + "」（演示）"); });
+    recentList.appendChild(item);
+  });
+
+  var announceList = document.getElementById("announceList");
+  ANNOUNCE.forEach(function(a){
+    var el = document.createElement("div");
+    el.className = "announce";
+    el.innerHTML = '<div class="title">' + a.title + '</div>' +
+      '<div class="meta"><span class="tag-line"><i></i>' + a.tag + '</span><span>' + a.meta + "</span></div>";
+    announceList.appendChild(el);
+  });
+
+  var todoList = document.getElementById("todoList");
+  TODOS.forEach(function(t){
+    var el = document.createElement("div");
+    el.className = "todo-item";
+    el.innerHTML = '<span class="dot-t" style="background:' + (t.prio === "high" ? "var(--red)" : "var(--gold)") + '"></span>' +
+      '<div class="txt">' + t.txt + "<small>" + t.sub + "</small></div>" +
+      '<span class="prio ' + t.prio + '">' + t.label + "</span>";
+    el.addEventListener("click", function(){ toast("打开待办「" + t.txt + "」（演示）"); });
+    todoList.appendChild(el);
+  });
+
+  /* ---------- 主页趋势图 ---------- */
+  var chartInited = false;
+  function initChart(){
+    if(chartInited) return;
+    if(typeof echarts === "undefined") return;
+    var el = document.getElementById("homeChart");
+    el.classList.remove("chart-fallback");
+    var chart = echarts.init(el);
+    var hours = ["00","02","04","06","08","10","12","14","16","18","20","22"];
+    chart.setOption({
+      grid:{ left:40, right:16, top:30, bottom:28 },
+      tooltip:{ trigger:"axis", confine:true },
+      legend:{ right:0, top:0, textStyle:{ fontSize:12, color:"#5E6A7E" }, icon:"roundRect", itemWidth:12, itemHeight:4 },
+      xAxis:{ type:"category", data:hours, axisLine:{ lineStyle:{ color:"#D4DCE8" } }, axisLabel:{ color:"#98A2B3", fontSize:11 } },
+      yAxis:{ type:"value", splitLine:{ lineStyle:{ color:"#EEF2F7" } }, axisLabel:{ color:"#98A2B3", fontSize:11 } },
+      series:[
+        { name:"登录次数", type:"line", smooth:true, data:[12,6,4,8,46,92,68,74,61,55,80,38],
+          itemStyle:{ color:"#3563C9" }, lineStyle:{ width:2.5 }, areaStyle:{ color:"rgba(53,99,201,.10)" }, symbol:"circle", symbolSize:6 },
+        { name:"访问次数", type:"line", smooth:true, data:[30,18,12,20,88,160,120,132,108,96,140,70],
+          itemStyle:{ color:"#B8893D" }, lineStyle:{ width:2.5 }, areaStyle:{ color:"rgba(184,137,61,.10)" }, symbol:"circle", symbolSize:6 }
+      ]
+    });
+    window.addEventListener("resize", function(){ chart.resize(); });
+    chartInited = true;
+  }
+
+  /* ---------- 顶栏交互 ---------- */
+  navBtns.forEach(function(b){ b.addEventListener("click", function(){ showPage(b.dataset.nav); }); });
+
+  var userChip = document.getElementById("userChip");
+  var userMenu = document.getElementById("userMenu");
+  userChip.addEventListener("click", function(e){ e.stopPropagation(); userMenu.classList.toggle("hidden"); });
+  document.addEventListener("click", function(){ userMenu.classList.add("hidden"); });
+  userMenu.addEventListener("click", function(e){ e.stopPropagation(); });
+
+  document.getElementById("bellBtn").addEventListener("click", function(){ toast("暂无新通知（演示）"); });
+  document.getElementById("profileBtn").addEventListener("click", function(){ toast("个人中心演示入口"); });
+  document.getElementById("pwdBtn").addEventListener("click", function(){ toast("修改密码演示入口"); });
+  document.getElementById("logoutBtn").addEventListener("click", function(){ showLogin(); toast("已退出登录"); });
+
+  document.getElementById("searchInput").addEventListener("input", function(e){
+    showPage("apps");
+    renderApps(e.target.value);
+  });
+
+  /* 问候语 */
+  var h = new Date().getHours();
+  var greet = h < 6 ? "夜深了" : h < 12 ? "早上好" : h < 14 ? "中午好" : h < 18 ? "下午好" : "晚上好";
+  document.getElementById("greet").textContent = greet + "，张明远";
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+# 构建产物
+target/
+dist/
+node_modules/
+# 控制台是 vite 构建产物，按 README「构建管理控制台」一步生成
+apps/uaa-server/src/main/resources/static/admin/
+
+# 本机密钥与配置（不要提交）
+.env
+.env.local
+application-local.yml
+
+# 运行日志
+logs/
+*.log
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.DS_Store
+Thumbs.db

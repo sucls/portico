@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>令牌与声明 · Portico 接入测试台</title>
+    <link rel="stylesheet" href="/css/demo.css"/>
+</head>
+<body>
+<div class="wrap">
+
+    <div class="topbar">
+        <div class="brand">
+            <div class="mark">P</div>
+            <div>
+                <div class="brand-title">Portico 接入测试台</div>
+                <div class="brand-sub">令牌与声明</div>
+            </div>
+        </div>
+    </div>
+
+    <a class="back" th:href="@{/}">← 返回首页</a>
+
+    <div class="card">
+        <h1 th:text="${view.displayName}">平台管理员</h1>
+        <p class="muted">
+            以下内容全部来自认证中心签发的令牌，本系统没有额外的用户数据库。
+        </p>
+        <table>
+            <tr><th>sub</th><td th:text="${view.username}">admin</td></tr>
+            <tr>
+                <th>角色</th>
+                <td>
+                    <span class="tag" th:each="role : ${view.roles}" th:text="${role}">ADMIN</span>
+                    <span th:if="${#lists.isEmpty(view.roles)}" class="muted">无</span>
+                </td>
+            </tr>
+            <tr>
+                <th>映射后的权限</th>
+                <td>
+                    <span class="tag" th:each="authority : ${view.authorities}" th:text="${authority}">ROLE_ADMIN</span>
+                    <span th:if="${#lists.isEmpty(view.authorities)}" class="muted">无</span>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>全部声明（claims）</h2>
+        <table>
+            <tr th:each="entry : ${claims}">
+                <th th:text="${entry.key}">sub</th>
+                <td th:text="${entry.value}">admin</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>访问令牌</h2>
+        <p class="muted">
+            长度 <span th:text="${accessTokenLength}">0</span> 字符，有效期由认证中心签发时决定。
+            复制完整令牌即可调用本系统的 <code>/api/**</code>。
+        </p>
+        <pre style="max-height: 120px" th:text="${accessTokenPreview} ?: '未获取到访问令牌'">eyJhbGciOi...</pre>
+    </div>
+
+    <div class="card">
+        <h2>ID Token 原文</h2>
+        <p class="muted">由 RS256 签名，可用 <code>/oauth2/jwks</code> 的公钥独立验证。</p>
+        <pre style="max-height: 260px; white-space: pre-wrap; word-break: break-all"
+             th:text="${idToken} ?: '未获取到 ID Token'">eyJhbGciOi...</pre>
+    </div>
+
+    <div class="foot">
+        <span>issuer</span><code th:text="${issuer}">http://localhost:9100</code>
+        <span>client_id</span><code th:text="${clientId}">demo-app</code>
+    </div>
+</div>
+</body>
+</html>

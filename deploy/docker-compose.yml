@@ -1,0 +1,65 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: uaa-postgres
+    environment:
+      POSTGRES_DB: uaa
+      POSTGRES_USER: ${DB_USERNAME:-uaa}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-uaa_pass}
+      TZ: Asia/Shanghai
+    volumes:
+      - uaa-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-uaa} -d uaa"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: uaa-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - uaa-redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  uaa:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: uaa-server
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 9000
+      DATASOURCE_URL: jdbc:postgresql://postgres:5432/uaa
+      DATASOURCE_USERNAME: ${DB_USERNAME:-uaa}
+      DATASOURCE_PASSWORD: ${DB_PASSWORD:-uaa_pass}
+      DATASOURCE_SCHEMA: uaa
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_DATABASE: 0
+      UAA_ISSUER: ${UAA_ISSUER:-http://localhost:9000}
+      UAA_JWK_SECRET: ${UAA_JWK_SECRET:?请设置 UAA_JWK_SECRET，用于加密签名私钥}
+      UAA_ADMIN_PASSWORD: ${UAA_ADMIN_PASSWORD:-Admin@12345}
+      UAA_COOKIE_SECURE: ${UAA_COOKIE_SECURE:-false}
+      TZ: Asia/Shanghai
+    ports:
+      - "${UAA_PORT:-9000}:9000"
+    volumes:
+      - uaa-logs:/app/logs
+    restart: unless-stopped
+
+volumes:
+  uaa-pgdata:
+  uaa-redisdata:
+  uaa-logs:

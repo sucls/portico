@@ -1,0 +1,112 @@
+#UAA_JWK_SECRET: dev-only-secret-please-change
+
+server:
+  port: ${SERVER_PORT:9000}
+  forward-headers-strategy: native
+  servlet:
+    session:
+      timeout: 60m
+      cookie:
+        name: UAA_SESSION
+        http-only: true
+        same-site: lax
+        secure: ${UAA_COOKIE_SECURE:false}
+
+spring:
+  application:
+    name: uaa-server
+  datasource:
+    url: ${DATASOURCE_URL:jdbc:postgresql://localhost:5432/uaa}
+    username: ${DATASOURCE_USERNAME:postgres}
+    password: ${DATASOURCE_PASSWORD:123456}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 4
+      connection-timeout: 10000
+      # 协议层 JDBC 使用非限定表名，需将连接默认 schema 指向 uaa
+      schema: ${DATASOURCE_SCHEMA:uaa}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        default_schema: uaa
+        jdbc:
+          time_zone: Asia/Shanghai
+  flyway:
+    enabled: true
+    create-schemas: true
+    schemas: uaa
+    default-schema: uaa
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: ${REDIS_DATABASE:0}
+      timeout: 3s
+  session:
+    timeout: 60m
+    data:
+      redis:
+        namespace: uaa:session
+        flush-mode: on-save
+        # indexed 模式支持按用户名检索会话，用于管理员强制下线
+        repository-type: indexed
+  thymeleaf:
+    cache: ${UAA_TEMPLATE_CACHE:true}
+  web:
+    resources:
+      cache:
+        period: 3600
+
+uaa:
+  issuer: ${UAA_ISSUER:http://localhost:9000}
+  title: ${UAA_TITLE:Portico 统一认证中心}
+  footer-text: ${UAA_FOOTER:Portico Identity Platform}
+  theme-color: "#2563eb"
+  jwk-secret: ${UAA_JWK_SECRET:}
+  key-retention-minutes: ${UAA_KEY_RETENTION_MINUTES:10080}
+  max-login-attempts: ${UAA_MAX_LOGIN_ATTEMPTS:5}
+  lock-minutes: ${UAA_LOCK_MINUTES:15}
+  encrypt-password: ${UAA_ENCRYPT_PASSWORD:false}
+  console-path: /admin/
+  captcha:
+    mode: ${UAA_CAPTCHA_MODE:AFTER_FAILURES}
+    failure-threshold: 3
+    length: 4
+    expire-seconds: 120
+  bootstrap:
+    enabled: ${UAA_BOOTSTRAP_ENABLED:true}
+    admin-username: ${UAA_ADMIN_USERNAME:admin}
+    admin-password: ${UAA_ADMIN_PASSWORD:Admin@12345}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: method
+    display-request-duration: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  file:
+    name: ${UAA_LOG_FILE:logs/uaa-server.log}
+  level:
+    root: info
+    com.cycads.uaa: info
+    org.springframework.security: warn

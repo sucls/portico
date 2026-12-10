@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>服务间调用 · Portico 接入测试台</title>
+    <link rel="stylesheet" href="/css/demo.css"/>
+</head>
+<body>
+<div class="wrap">
+
+    <div class="topbar">
+        <div class="brand">
+            <div class="mark">P</div>
+            <div>
+                <div class="brand-title">Portico 接入测试台</div>
+                <div class="brand-sub">服务间调用</div>
+            </div>
+        </div>
+    </div>
+
+    <a class="back" th:href="@{/}">← 返回首页</a>
+
+    <div class="alert err" th:if="${error}" th:text="${error}">调用失败</div>
+
+    <div class="card" th:unless="${error}">
+        <h1>已获取机器令牌</h1>
+        <p class="muted">
+            使用 <code>grant_type=client_credentials</code> 换取，令牌中没有用户身份，
+            仅代表调用方应用本身，适合定时任务与内部接口。
+        </p>
+        <table>
+            <tr><th>token_type</th><td th:text="${tokenType}">Bearer</td></tr>
+            <tr><th>expires_in</th><td th:text="${expiresIn}">600</td></tr>
+            <tr><th>scope</th><td th:text="${scope}">openid</td></tr>
+            <tr><th>令牌长度</th><td th:text="${tokenLength}">0</td></tr>
+            <tr><th>耗时</th><td th:text="${elapsed} + ' ms'">0 ms</td></tr>
+            <tr><th>令牌摘要</th><td><code th:text="${tokenPreview}">eyJ...</code></td></tr>
+        </table>
+        <pre style="white-space: pre-wrap">POST /oauth2/token
+Authorization: Basic base64(client_id:client_secret)
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials&amp;scope=openid</pre>
+    </div>
+
+    <div class="card" th:if="${error}">
+        <h2>如何启用</h2>
+        <p class="muted">
+            授权码客户端不允许客户端凭据模式，需要单独注册一个
+            <strong>服务间调用（SERVICE）</strong> 类型应用，然后以环境变量注入本应用：
+        </p>
+        <pre>UAA_SERVICE_CLIENT_ID=demo-service
+UAA_SERVICE_CLIENT_SECRET=&lt;控制台重置后得到的密钥&gt;</pre>
+        <p class="muted" style="margin-top: 10px">重启本应用后再次点击入口即可看到结果。</p>
+    </div>
+
+    <div class="foot">
+        <span>issuer</span><code th:text="${issuer}">http://localhost:9100</code>
+        <span>client_id</span><code th:text="${clientId}">demo-app</code>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${title} + ' · 授权确认'">统一认证中心 · 授权确认</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f1f5f9;
+            font-family: "PingFang SC", "Microsoft YaHei", -apple-system, "Segoe UI", sans-serif;
+            color: #0f172a;
+            padding: 24px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 520px;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, .1);
+            padding: 36px 34px;
+        }
+
+        h1 { font-size: 20px; margin: 0 0 8px; }
+        .lead { color: #64748b; font-size: 13px; line-height: 1.8; margin: 0 0 24px; }
+        .app { color: #2563eb; font-weight: 600; }
+
+        .section-title {
+            font-size: 12px;
+            color: #94a3b8;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            margin: 20px 0 10px;
+        }
+
+        .scope {
+            display: flex;
+            gap: 12px;
+            padding: 12px 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            align-items: flex-start;
+        }
+
+        .scope input { margin-top: 3px; }
+        .scope .name { font-size: 14px; font-weight: 500; }
+        .scope .desc { font-size: 12px; color: #64748b; margin-top: 3px; line-height: 1.6; }
+        .scope .code { font-size: 11px; color: #94a3b8; margin-top: 2px; font-family: ui-monospace, monospace; }
+
+        .granted {
+            background: #f8fafc;
+            border-style: dashed;
+            color: #64748b;
+            font-size: 13px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+        }
+
+        .actions { display: flex; gap: 12px; margin-top: 26px; }
+
+        button {
+            flex: 1;
+            height: 44px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .approve { background: #2563eb; color: #fff; }
+        .approve:hover { background: #1d4ed8; }
+        .cancel { background: #fff; color: #334155; border-color: #cbd5e1; }
+        .cancel:hover { background: #f8fafc; }
+
+        .identity {
+            margin-top: 18px;
+            font-size: 12px;
+            color: #94a3b8;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>授权确认</h1>
+    <p class="lead">
+        <span class="app" th:text="${clientName}">应用</span>
+        请求访问您的账号信息。请确认以下权限范围，仅授权您认可的内容。
+    </p>
+
+    <form th:action="@{/oauth2/authorize}" method="post">
+        <input type="hidden" name="client_id" th:value="${clientId}"/>
+        <input type="hidden" name="state" th:value="${state}"/>
+        <input type="hidden" name="user_code" th:if="${userCode}" th:value="${userCode}"/>
+
+        <div th:if="${!scopes.isEmpty()}">
+            <div class="section-title">申请权限</div>
+            <label class="scope" th:each="scope : ${scopes}">
+                <input type="checkbox" name="scope" th:value="${scope.code}" checked/>
+                <span>
+                    <span class="name" th:text="${scope.name}">权限名称</span>
+                    <span class="desc" th:if="${scope.description}" th:text="${scope.description}"></span>
+                    <span class="code" th:text="${scope.code}">scope</span>
+                </span>
+            </label>
+        </div>
+
+        <div th:if="${!previouslyApprovedScopes.isEmpty()}">
+            <div class="section-title">已授权</div>
+            <div class="granted" th:each="scope : ${previouslyApprovedScopes}">
+                <span th:text="${scope.name}">权限名称</span>
+                <span th:if="${scope.description}" th:text="' · ' + ${scope.description}"></span>
+                <input type="hidden" name="scope" th:value="${scope.code}"/>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="cancel" type="submit" name="consent_action" value="cancel">取消</button>
+            <button class="approve" type="submit" name="consent_action" value="approve">同意授权</button>
+        </div>
+    </form>
+
+    <div class="identity">
+        当前登录账号：<span th:text="${principalName}">user</span>
+    </div>
+</div>
+</body>
+</html>

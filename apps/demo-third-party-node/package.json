@@ -1,0 +1,13 @@
+{
+  "name": "demo-third-party-node",
+  "version": "1.0.0",
+  "private": true,
+  "description": "非 Spring 技术栈接入 Portico 统一认证中心的示例（零依赖 Node.js，手写 OAuth 2.1 + OIDC 流程）",
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env.local src/server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

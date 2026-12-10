@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title th:text="${title}">claims</title>
+    <link rel="stylesheet" href="/app.css"/>
+</head>
+<body>
+<div class="wrap">
+    <div class="topbar">
+        <div class="brand">
+            <div class="mark">S</div>
+            <div>
+                <div class="brand-title">第三方接入示例</div>
+                <div class="brand-sub">Spring Boot（未使用 oauth2-client）· 手写 OAuth 2.1 / OIDC</div>
+            </div>
+        </div>
+    </div>
+    <div class="card">
+        <h1 th:text="${title}">claims</h1>
+        <p class="muted">以下是认证中心返回的原始内容，接入方按需取用其中的字段。</p>
+        <pre th:text="${json}"></pre>
+        <div class="row" style="margin-top:8px"><a class="btn ghost" th:href="@{/}">返回</a></div>
+    </div>
+</div>
+</body>
+</html>

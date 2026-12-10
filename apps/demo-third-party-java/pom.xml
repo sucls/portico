@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.cycads.uaa</groupId>
+        <artifactId>uaa-platform</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>demo-third-party-java</artifactId>
+    <name>demo-third-party-java</name>
+    <description>Spring Boot 接入示例（不依赖 oauth2-client / 不依赖 uaa SDK，手写 OAuth 2.1 + OIDC）</description>
+
+    <!--
+      刻意不使用下面这两个依赖：
+        spring-boot-starter-oauth2-client  —— 框架会把协议细节藏起来
+        uaa-client-starter                 —— 本工程自己的封装，同样看不到报文
+      只用 spring-boot-starter-web（Spring MVC + 内嵌 Tomcat）与 Thymeleaf 渲染页面，
+      令牌交换、PKCE、JWKS 验签全部由 OAuthClient 手写。
+    -->
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>demo-third-party-java</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <mainClass>com.cycads.demo.tp.ThirdPartyApplication</mainClass>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>
