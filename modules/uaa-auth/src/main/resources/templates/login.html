@@ -457,6 +457,90 @@
 
         .submit:active { transform: scale(.995); }
 
+        /* ===== 登录方式切换 ===== */
+        .tabs {
+            display: flex;
+            gap: 6px;
+            padding: 4px;
+            margin: 0 0 22px;
+            background: var(--surface3);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+        }
+
+        .tab {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 0;
+            border: none;
+            border-radius: 9px;
+            background: none;
+            font-family: inherit;
+            font-size: 13.5px;
+            color: var(--muted);
+            cursor: pointer;
+            transition: background .2s, color .2s, box-shadow .2s;
+        }
+
+        .tab:hover { color: var(--text); }
+
+        .tab.active {
+            background: var(--surface);
+            color: var(--navy);
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(27, 36, 51, .08);
+        }
+
+        /* 「建设中」小标签：说明这是已规划但未接入的能力 */
+        .tab .soon {
+            font-size: 10px;
+            font-weight: 400;
+            line-height: 1.6;
+            padding: 1px 6px;
+            border-radius: 999px;
+            color: var(--gold);
+            background: rgba(184, 137, 61, .12);
+            border: 1px solid rgba(184, 137, 61, .28);
+        }
+
+        /* 面板内的说明条：默认是静态提示，被点击后高亮为警示态 */
+        .pane-note {
+            margin: 12px 0 0;
+            padding: 10px 12px;
+            font-size: 12px;
+            line-height: 1.7;
+            color: var(--muted2);
+            background: var(--surface2);
+            border: 1px dashed var(--line2);
+            border-radius: 10px;
+        }
+
+        .pane-note.alerted {
+            color: #92400e;
+            background: #fffbeb;
+            border-style: solid;
+            border-color: #fde68a;
+        }
+
+        .btn-code {
+            flex: none;
+            height: 46px;
+            padding: 0 16px;
+            border-radius: 12px;
+            border: 1px solid var(--line2);
+            background: var(--surface);
+            font-family: inherit;
+            font-size: 13px;
+            color: var(--navy2);
+            cursor: pointer;
+            transition: background .2s, color .2s;
+        }
+
+        .btn-code:hover { background: var(--surface2); }
+
         /* 第三方登录 */
         .federated { margin: 22px 0 0; }
 
@@ -480,13 +564,15 @@
         .federated-buttons {
             display: flex;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 8px;
         }
 
         .federated-btn {
-            flex: 1;
-            min-width: 132px;
+            flex: 1 1 0;
+            /* 允许收缩到内容宽度以下但文字不折行，否则「政务网认证」会被拆成两行 */
+            min-width: 0;
             height: 46px;
+            white-space: nowrap;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -506,6 +592,29 @@
         }
 
         .federated-btn:active { transform: translateY(1px); }
+
+        /* 规划中的登录方式：虚线边框 + 弱化配色，点击只提示不跳转 */
+        .federated-btn.soon {
+            cursor: default;
+            color: var(--muted2);
+            background: var(--surface2);
+            border-style: dashed;
+        }
+
+        .federated-btn.soon:hover {
+            border-color: var(--line2);
+            color: var(--muted);
+        }
+
+        .federated-btn.soon em {
+            font-style: normal;
+            white-space: nowrap;
+            font-size: 10px;
+            padding: 1px 6px;
+            border-radius: 999px;
+            color: var(--gold);
+            background: rgba(184, 137, 61, .12);
+        }
 
         .federated-btn img {
             width: 18px;
@@ -530,6 +639,8 @@
             body { padding: 18px 14px; }
             .panel { padding: 32px 22px; }
             .captcha-row img { width: 104px; }
+            .tab { font-size: 12.5px; gap: 4px; padding: 9px 0; }
+            .tab .soon { display: none; }
         }
     </style>
 </head>
@@ -616,6 +727,14 @@
         <div class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
         <div class="alert alert-notice" th:if="${noticeMessage}" th:text="${noticeMessage}"></div>
 
+        <div class="tabs" role="tablist" aria-label="登录方式">
+            <button type="button" class="tab active" data-tab="pwd" role="tab"
+                    aria-selected="true" aria-controls="pane-pwd">账号密码登录</button>
+            <button type="button" class="tab" data-tab="sms" role="tab"
+                    aria-selected="false" aria-controls="pane-sms">短信验证码登录<span class="soon">建设中</span></button>
+        </div>
+
+        <div id="pane-pwd" role="tabpanel" aria-labelledby="tab-pwd">
         <form th:action="@{/login}" method="post" autocomplete="on">
             <input type="hidden" th:if="${redirect}" name="redirect" th:value="${redirect}"/>
 
@@ -667,8 +786,47 @@
 
             <button class="submit" type="submit">登 录</button>
         </form>
+        </div>
 
-        <div class="federated" th:if="${not #lists.isEmpty(providers)}">
+        <div id="pane-sms" role="tabpanel" aria-labelledby="tab-sms" hidden>
+            <!-- 短信登录：后端模块未接入，提交与取码均只提示，不发起任何请求 -->
+            <form id="smsLoginForm" novalidate>
+                <div class="field">
+                    <label for="phone">手机号</label>
+                    <div class="input-wrap">
+                        <svg class="lead" viewBox="0 0 24 24" fill="none" stroke-width="1.8"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="7" y="2" width="10" height="20" rx="2.5"/>
+                            <path d="M11 18h2"/>
+                        </svg>
+                        <input id="phone" name="phone" type="tel" inputmode="numeric"
+                               placeholder="请输入已绑定的手机号" autocomplete="tel"/>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="smsCode">验证码</label>
+                    <div class="captcha-row">
+                        <div class="input-wrap">
+                            <svg class="lead" viewBox="0 0 24 24" fill="none" stroke-width="1.8"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="5" width="18" height="14" rx="2"/>
+                                <path d="M7 10h10M7 14h6"/>
+                            </svg>
+                            <input id="smsCode" name="smsCode" type="text" maxlength="6"
+                                   placeholder="6 位验证码" autocomplete="one-time-code"/>
+                        </div>
+                        <button type="button" class="btn-code" id="sendSmsCode">获取验证码</button>
+                    </div>
+                </div>
+                <button class="submit" type="submit">登 录</button>
+            </form>
+            <p class="pane-note" id="smsNote">
+                短信验证码登录为规划中的扩展模块：需要接入短信通道，并为账号绑定手机号。当前仅展示交互形态，暂不可登录。
+            </p>
+        </div>
+
+        <!-- 其他登录方式：已启用的身份源在此渲染，未接入的方式以占位形式一并展示 -->
+        <div class="federated">
             <div class="federated-divider"><span>其他登录方式</span></div>
             <div class="federated-buttons">
                 <a class="federated-btn" th:each="p : ${providers}"
@@ -677,7 +835,17 @@
                     <img th:if="${p.icon}" th:src="${p.icon}" alt=""/>
                     <span th:text="${p.name}">第三方登录</span>
                 </a>
+                <button type="button" class="federated-btn soon" data-soon="数字证书">
+                    数字证书<em>即将开放</em>
+                </button>
+                <button type="button" class="federated-btn soon" data-soon="扫码登录">
+                    扫码登录<em>即将开放</em>
+                </button>
+                <button type="button" class="federated-btn soon" data-soon="政务网认证">
+                    政务网认证<em>即将开放</em>
+                </button>
             </div>
+            <p class="pane-note" id="soonNote" hidden></p>
         </div>
 
         <p class="hint">
@@ -707,6 +875,66 @@
                 captchaImage.src = '/captcha?t=' + Date.now();
             });
         }
+
+        // ===== 登录方式切换 =====
+        var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+
+        function activateTab(name) {
+            tabs.forEach(function (t) {
+                var active = t.dataset.tab === name;
+                t.classList.toggle('active', active);
+                t.setAttribute('aria-selected', active ? 'true' : 'false');
+                var pane = document.getElementById('pane-' + t.dataset.tab);
+                if (pane) {
+                    pane.hidden = !active;
+                }
+            });
+        }
+
+        tabs.forEach(function (tab) {
+            tab.addEventListener('click', function () {
+                activateTab(tab.dataset.tab);
+            });
+        });
+
+        // 支持 #sms 直达短信面板，便于截图与排障；默认仍是账号密码
+        if (location.hash === '#sms') {
+            activateTab('sms');
+        }
+
+        // ===== 未接入的方式：只提示，不发请求 =====
+        function remind(el, text) {
+            if (!el) {
+                return;
+            }
+            el.textContent = text;
+            el.hidden = false;
+            el.classList.add('alerted');
+        }
+
+        var smsNote = document.getElementById('smsNote');
+
+        var smsForm = document.getElementById('smsLoginForm');
+        if (smsForm) {
+            smsForm.addEventListener('submit', function (event) {
+                event.preventDefault();
+                remind(smsNote, '短信验证码登录尚不可用：后端扩展模块未接入，请使用账号密码登录。');
+            });
+        }
+
+        var sendBtn = document.getElementById('sendSmsCode');
+        if (sendBtn) {
+            sendBtn.addEventListener('click', function () {
+                remind(smsNote, '短信通道尚未配置，无法下发验证码。');
+            });
+        }
+
+        var soonNote = document.getElementById('soonNote');
+        Array.prototype.forEach.call(document.querySelectorAll('[data-soon]'), function (btn) {
+            btn.addEventListener('click', function () {
+                remind(soonNote, '「' + btn.dataset.soon + '」为规划中的登录方式，尚未接入。');
+            });
+        });
     })();
 </script>
 </body>
