@@ -33,6 +33,17 @@ public class LoginLogService {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void record(Long userId, String username, String clientId, boolean success,
                        String failureReason, String ip, String userAgent) {
+        record(userId, username, clientId, success, failureReason, ip, userAgent, "pwd");
+    }
+
+    /**
+     * 记录登录日志并标注认证来源。
+     *
+     * @param authProvider {@code pwd} 表示本地密码，其余为身份源 code（google / github …）
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void record(Long userId, String username, String clientId, boolean success,
+                       String failureReason, String ip, String userAgent, String authProvider) {
         LoginLog log = new LoginLog();
         log.setUserId(userId);
         log.setUsername(username);
@@ -41,6 +52,7 @@ public class LoginLogService {
         log.setFailureReason(failureReason);
         log.setIp(ip);
         log.setUserAgent(truncate(userAgent, 512));
+        log.setAuthProvider(authProvider == null ? "pwd" : authProvider);
         log.setCreatedAt(LocalDateTime.now());
         loginLogRepository.save(log);
     }

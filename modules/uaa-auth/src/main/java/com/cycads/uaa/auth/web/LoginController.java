@@ -1,6 +1,7 @@
 package com.cycads.uaa.auth.web;
 
 import com.cycads.uaa.auth.config.UaaProperties;
+import com.cycads.uaa.auth.federated.FederatedLoginService;
 import com.cycads.uaa.auth.security.CaptchaPolicy;
 import com.cycads.uaa.auth.security.CaptchaService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -25,11 +26,14 @@ public class LoginController {
     private final UaaProperties properties;
     private final CaptchaService captchaService;
     private final CaptchaPolicy captchaPolicy;
+    private final FederatedLoginService federatedLoginService;
 
-    public LoginController(UaaProperties properties, CaptchaService captchaService, CaptchaPolicy captchaPolicy) {
+    public LoginController(UaaProperties properties, CaptchaService captchaService, CaptchaPolicy captchaPolicy,
+                           FederatedLoginService federatedLoginService) {
         this.properties = properties;
         this.captchaService = captchaService;
         this.captchaPolicy = captchaPolicy;
+        this.federatedLoginService = federatedLoginService;
     }
 
     @GetMapping("/login")
@@ -53,6 +57,8 @@ public class LoginController {
         model.addAttribute("noticeMessage", logout != null ? "您已安全退出" : null);
         model.addAttribute("captchaRequired", captchaPolicy.shouldRequire());
         model.addAttribute("redirect", isSafe(redirect) ? redirect : null);
+        // 已启用的第三方身份源（登录页按此渲染按钮）
+        model.addAttribute("providers", federatedLoginService.enabledProviders());
         return "login";
     }
 

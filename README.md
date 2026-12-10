@@ -13,6 +13,7 @@ Portico 是一个独立部署的 OAuth 2.1 / OpenID Connect 认证中心，从 `
 | 统一账号 | 用户、组织、角色、权限码集中管理 |
 | 标准协议 | 授权码 + PKCE、客户端凭证、刷新令牌、设备码 |
 | OIDC | discovery、JWKS、ID Token、UserInfo、RP-Initiated Logout |
+| 联邦登录 | 身份代理（IdP Brokering）：Google / GitHub 等第三方身份源，见 `docs/05-第三方身份源接入设计.md` |
 | 应用管理 | 控制台注册应用，密钥仅在创建/重置时展示一次 |
 | 访问控制 | 应用级策略（全部用户 / 指定角色 / 指定用户）、IP 白名单 |
 | 登录防护 | 验证码策略、失败锁定、登录审计 |
@@ -49,7 +50,7 @@ java -jar apps/uaa-server/target/uaa-server.jar
 
 访问 `http://localhost:9000/admin/`，使用 `admin` / `Admin@12345` 登录（首次登录会提示修改密码）。
 
-控制台包含九个页面：概览、平台（应用门户）、应用管理、用户管理、角色与权限、组织架构、在线会话、审计日志、签名密钥。
+控制台包含十个页面：概览、平台（应用门户）、应用管理、身份源、用户管理、角色与权限、组织架构、在线会话、审计日志、签名密钥。
 
 接口文档：登录后访问 `/swagger-ui.html`（OpenAPI JSON 位于 `/v3/api-docs`），生产环境可用 `springdoc.api-docs.enabled=false` 关闭。
 

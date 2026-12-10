@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title th:text="${title} ?: '第三方登录'">第三方登录</title>
+    <style>
+        :root { --ink:#0f172a; --muted:#64748b; --line:#e6ecf5; --brand:#1d4ed8; --bg:#f5f7fb; }
+        * { box-sizing: border-box; }
+        body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--bg);
+            color:var(--ink); font: 14px/1.65 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }
+        .card { width:min(520px, calc(100vw - 40px)); background:#fff; border:1px solid var(--line);
+            border-radius:14px; padding:28px; }
+        h1 { font-size:19px; margin:0 0 10px; }
+        .msg { color:#991b1b; background:#fef2f2; border:1px solid #fecaca; border-radius:10px;
+            padding:12px 14px; margin-bottom:14px; font-size:13px; }
+        .detail { color:var(--muted); font-size:12.5px; margin-bottom:18px; word-break:break-all; }
+        .actions { display:flex; gap:10px; }
+        .btn { display:inline-block; padding:9px 16px; border-radius:9px; text-decoration:none;
+            font-size:13px; border:1px solid var(--line); color:var(--ink); background:#fff; }
+        .btn.primary { background:var(--brand); border-color:var(--brand); color:#fff; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>第三方登录未完成</h1>
+    <div class="msg" th:text="${message}">第三方登录失败</div>
+    <div class="detail" th:if="${detail}" th:text="${detail}"></div>
+    <div class="actions">
+        <a class="btn primary" th:href="@{/login}">返回登录页</a>
+        <a class="btn" th:href="@{/}">回到控制台</a>
+    </div>
+</div>
+</body>
+</html>

@@ -40,6 +40,10 @@ public class LoginLog {
     @Column(name = "login_type", length = 32)
     private String loginType = "password";
 
+    /** 认证来源：{@code pwd} 或 IdP 的 code（google / github / …）。 */
+    @Column(name = "auth_provider", length = 32)
+    private String authProvider;
+
     @Column(nullable = false)
     private boolean success;
 

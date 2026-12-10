@@ -210,6 +210,17 @@
         .submit:hover { background: var(--brand-dark); }
         .submit:active { transform: translateY(1px); }
 
+        .federated { margin: 4px 0 18px; }
+        .federated-divider { display: flex; align-items: center; gap: 10px; color: #94a3b8;
+            font-size: 12px; margin: 6px 0 14px; }
+        .federated-divider::before,
+        .federated-divider::after { content: ""; flex: 1; height: 1px; background: #e6ecf5; }
+        .federated-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+        .federated-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px;
+            border: 1px solid #e6ecf5; border-radius: 9px; background: #fff; color: #0f172a;
+            font-size: 13px; text-decoration: none; transition: border-color .18s, transform .05s; }
+        .federated-btn:hover { border-color: #c7d7f5; }
+        .federated-btn:active { transform: translateY(1px); }
         .hint {
             margin-top: 22px;
             font-size: 12px;
@@ -273,6 +284,18 @@
 
             <button class="submit" type="submit">登 录</button>
         </form>
+
+        <div class="federated" th:if="${not #lists.isEmpty(providers)}">
+            <div class="federated-divider"><span>或使用第三方账号登录</span></div>
+            <div class="federated-buttons">
+                <a class="federated-btn" th:each="p : ${providers}"
+                   th:href="@{'/federated/' + ${p.code} + '/authorize'}"
+                   th:title="${p.name}">
+                    <img th:if="${p.icon}" th:src="${p.icon}" alt="" width="18" height="18"/>
+                    <span th:text="${p.name}">第三方登录</span>
+                </a>
+            </div>
+        </div>
 
         <p class="hint">登录即表示您同意遵守平台的安全使用规范。如忘记密码，请联系平台管理员重置。</p>
     </main>

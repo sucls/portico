@@ -114,7 +114,8 @@ public class AuthorizationServerConfiguration {
                                                         UaaLoginSuccessHandler successHandler,
                                                         UaaLoginFailureHandler failureHandler) throws Exception {
         http
-                .securityMatcher("/login", "/logout", "/captcha", "/error", "/access-denied", "/favicon.ico")
+                .securityMatcher("/login", "/logout", "/captcha", "/error", "/access-denied", "/favicon.ico",
+                        "/federated/**")
                 .authorizeHttpRequests((authorize) -> authorize.anyRequest().permitAll())
                 .formLogin((form) -> form
                         .loginPage("/login")

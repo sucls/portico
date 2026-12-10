@@ -12,6 +12,7 @@
         <el-menu-item index="/"><el-icon><Odometer /></el-icon><span>概览</span></el-menu-item>
         <el-menu-item index="/platform"><el-icon><Compass /></el-icon><span>平台</span></el-menu-item>
         <el-menu-item index="/clients"><el-icon><Grid /></el-icon><span>应用管理</span></el-menu-item>
+        <el-menu-item index="/idps"><el-icon><Share /></el-icon><span>身份源</span></el-menu-item>
         <el-menu-item index="/users"><el-icon><User /></el-icon><span>用户管理</span></el-menu-item>
         <el-menu-item index="/roles"><el-icon><Key /></el-icon><span>角色与权限</span></el-menu-item>
         <el-menu-item index="/organizations"><el-icon><OfficeBuilding /></el-icon><span>组织架构</span></el-menu-item>
@@ -51,7 +52,7 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { Odometer, Grid, User, Key, Document, Lock, ArrowDown, OfficeBuilding, Connection, Compass } from '@element-plus/icons-vue'
+import { Odometer, Grid, User, Key, Document, Lock, ArrowDown, OfficeBuilding, Connection, Compass, Share } from '@element-plus/icons-vue'
 import api from '../api'
 
 const me = ref(null)

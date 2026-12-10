@@ -319,6 +319,35 @@ public class UserService {
         return user;
     }
 
+    /**
+     * 联邦登录自动建号：没有本地密码，只能通过已绑定的第三方身份登录。
+     *
+     * <p>用户名冲突时自动加序号后缀；默认角色 / 组织来自身份源配置，可为空。</p>
+     */
+    @Transactional
+    public User createFederated(String username, String nickname, String email, String avatar,
+                                Long orgId, Long roleId) {
+        String base = requireText(username, "用户名不能为空").trim();
+        String candidate = base;
+        int seq = 1;
+        while (userRepository.existsByUsernameAndDeletedFalse(candidate)) {
+            candidate = base + "_" + seq++;
+        }
+        User user = new User();
+        user.setUsername(candidate);
+        user.setNickname(nickname);
+        user.setEmail(email);
+        user.setAvatar(avatar);
+        user.setOrgId(orgId);
+        user.setStatus(UserStatus.ACTIVE);
+        user.setRemark("第三方登录自动创建");
+        User saved = userRepository.save(user);
+        if (roleId != null) {
+            assignRoles(saved.getId(), List.of(roleId));
+        }
+        return saved;
+    }
+
     private void validatePasswordStrength(String password) {
         if (password == null || password.length() < MIN_PASSWORD_LENGTH) {
             throw new BusinessException("密码长度不得少于 " + MIN_PASSWORD_LENGTH + " 位");
