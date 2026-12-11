@@ -6,22 +6,18 @@
     <title th:text="${title} + ' · 登录'">统一认证中心 · 登录</title>
     <style>
         :root {
-            --bg: #F3F5F9;
-            --surface: #FFFFFF;
-            --surface2: #F7F9FC;
-            --surface3: #EEF2F7;
-            --line: #E4E9F1;
-            --line2: #D4DCE8;
-            --text: #1B2433;
-            --muted: #5E6A7E;
-            --muted2: #98A2B3;
-            --navy: #1E3A5F;
-            --navy2: #2B4C8C;
-            --gold: #B8893D;
-            --gold2: #D8B575;
-            --danger: #CE3D22;
-            --radius: 24px;
-            --shadow: 0 24px 60px rgba(27, 36, 51, .12);
+            --bg-deep: #04161f;
+            --glass: rgba(7, 30, 42, .66);
+            --line: rgba(125, 211, 252, .16);
+            --line2: rgba(125, 211, 252, .3);
+            --text: #e9f7fc;
+            --muted: #a3c2cf;
+            --muted2: #7e9dab;
+            --cyan: #22d3ee;
+            --mint: #5eead4;
+            --danger: #fca5a5;
+            --radius: 22px;
+            --shadow: 0 30px 80px rgba(0, 8, 12, .55);
         }
 
         * { box-sizing: border-box; }
@@ -30,18 +26,18 @@
 
         body {
             margin: 0;
-            font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial,
-                -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            color: var(--text);
-            background: var(--bg);
             display: flex;
             min-height: 100vh;
             padding: 32px 20px;
+            color: var(--text);
+            background: var(--bg-deep);
+            font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial,
+                -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
             -webkit-font-smoothing: antialiased;
             overflow-x: hidden;
         }
 
-        /* ===== 背景氛围层：渐变 + 光斑 + 网格 + 漂浮光晕 ===== */
+        /* ===== 背景：实景图 + 压暗层 + 青色光晕 ===== */
         .bg {
             position: fixed;
             inset: 0;
@@ -50,104 +46,51 @@
             pointer-events: none;
         }
 
-        .bg::before {
-            content: "";
+        .bg .photo {
+            position: absolute;
+            inset: 0;
+            background: url('/login-bg.jpg') center / cover no-repeat;
+            transform: scale(1.04);
+        }
+
+        /* 压暗 + 上下渐深：让卡片与文字都能压住底图 */
+        .bg .scrim {
             position: absolute;
             inset: 0;
             background:
-                radial-gradient(900px 520px at 8% -12%, rgba(43, 76, 140, .13), transparent 62%),
-                radial-gradient(820px 480px at 108% 6%, rgba(184, 137, 61, .12), transparent 58%),
-                radial-gradient(700px 620px at 50% 118%, rgba(30, 156, 134, .10), transparent 60%),
-                linear-gradient(180deg, #F6F8FC 0%, var(--bg) 100%);
-        }
-
-        /* 细网格，用遮罩让中心更淡，避免干扰文字 */
-        .bg .grid {
-            position: absolute;
-            inset: 0;
-            background-image:
-                linear-gradient(rgba(30, 58, 95, .045) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(30, 58, 95, .045) 1px, transparent 1px);
-            background-size: 44px 44px;
-            -webkit-mask-image: radial-gradient(760px 560px at 50% 46%, #000 0%, transparent 78%);
-            mask-image: radial-gradient(760px 560px at 50% 46%, #000 0%, transparent 78%);
-        }
-
-        .bg .orb {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(46px);
-            opacity: .5;
-        }
-
-        .bg .orb-1 {
-            width: 420px; height: 420px;
-            left: -120px; top: -90px;
-            background: radial-gradient(circle at 30% 30%, rgba(43, 76, 140, .34), transparent 70%);
-            animation: float-a 22s ease-in-out infinite;
-        }
-
-        .bg .orb-2 {
-            width: 360px; height: 360px;
-            right: -110px; top: 8%;
-            background: radial-gradient(circle at 60% 40%, rgba(216, 181, 117, .38), transparent 70%);
-            animation: float-b 26s ease-in-out infinite;
-        }
-
-        .bg .orb-3 {
-            width: 460px; height: 460px;
-            left: 34%; bottom: -220px;
-            background: radial-gradient(circle at 50% 50%, rgba(30, 156, 134, .22), transparent 70%);
-            animation: float-c 30s ease-in-out infinite;
-        }
-
-        @keyframes float-a {
-            0%, 100% { transform: translate3d(0, 0, 0); }
-            50% { transform: translate3d(46px, 34px, 0); }
-        }
-
-        @keyframes float-b {
-            0%, 100% { transform: translate3d(0, 0, 0); }
-            50% { transform: translate3d(-38px, 46px, 0); }
-        }
-
-        @keyframes float-c {
-            0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-            50% { transform: translate3d(24px, -30px, 0) scale(1.06); }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .bg .orb { animation: none; }
+                /* 光晕放在卡片外侧的留白里，卡片本身另有底色，不会被压没 */
+                radial-gradient(720px 520px at 2% 4%, rgba(34, 211, 238, .2), transparent 62%),
+                radial-gradient(640px 460px at 98% 96%, rgba(94, 234, 212, .16), transparent 62%),
+                linear-gradient(165deg, rgba(3, 18, 26, .42) 0%, rgba(3, 22, 31, .6) 46%, rgba(2, 14, 20, .78) 100%);
         }
 
         /* ===== 卡片 ===== */
         .shell {
             position: relative;
             z-index: 1;
-            /* width 取满可用宽度，再由 max-width 封顶；避免 min() 在 flex 子项里
-               与栅格子项的 min-width:auto 叠加导致窄屏溢出 */
             width: 100%;
             max-width: 1080px;
-            /* 用 auto 外边距居中：内容高于视口时不会裁掉顶部，而是正常滚动 */
             margin: auto;
             display: grid;
             grid-template-columns: 1.05fr 1fr;
-            background: var(--surface);
+            background: var(--glass);
             border: 1px solid var(--line);
             border-radius: var(--radius);
             overflow: hidden;
             box-shadow: var(--shadow);
+            -webkit-backdrop-filter: blur(22px) saturate(120%);
+            backdrop-filter: blur(22px) saturate(120%);
         }
 
-        /* ===== 左侧品牌面板 ===== */
+        /* ===== 左侧品牌 ===== */
         .brand {
             position: relative;
             padding: 50px 44px;
             display: flex;
             flex-direction: column;
-            overflow: hidden;
             min-width: 0;
-            background: linear-gradient(160deg, #F2F6FC 0%, #EAF1F8 100%);
+            overflow: hidden;
+            background: linear-gradient(160deg, rgba(12, 52, 70, .55) 0%, rgba(5, 26, 37, .3) 100%);
             border-right: 1px solid var(--line);
         }
 
@@ -156,18 +99,18 @@
             content: "";
             position: absolute;
             border-radius: 50%;
-            border: 1px solid rgba(30, 58, 95, .12);
+            border: 1px solid rgba(125, 211, 252, .12);
         }
 
         .brand::before {
-            width: 260px; height: 260px;
-            right: -90px; top: -90px;
+            width: 280px; height: 280px;
+            right: -96px; top: -96px;
         }
 
         .brand::after {
-            width: 152px; height: 152px;
-            right: -40px; top: -40px;
-            border-color: rgba(30, 58, 95, .16);
+            width: 160px; height: 160px;
+            right: -42px; top: -42px;
+            border-color: rgba(125, 211, 252, .18);
         }
 
         .brand-logo {
@@ -185,27 +128,28 @@
             border-radius: 13px;
             display: grid;
             place-items: center;
-            background: linear-gradient(140deg, var(--navy), var(--navy2));
-            box-shadow: 0 8px 18px rgba(30, 58, 95, .22);
+            background: linear-gradient(140deg, rgba(34, 211, 238, .22), rgba(14, 165, 233, .12));
+            border: 1px solid rgba(125, 211, 252, .38);
+            box-shadow: 0 10px 24px rgba(6, 182, 212, .18);
         }
 
         .brand-logo .mark svg {
             width: 23px;
             height: 23px;
-            stroke: var(--gold2);
+            stroke: var(--mint);
         }
 
         .brand-logo .name {
             font-size: 17px;
             font-weight: 600;
             letter-spacing: .1em;
-            color: var(--navy);
+            color: #f2fbff;
         }
 
         .brand-logo .sub {
             font-size: 10.5px;
-            color: var(--muted2);
-            letter-spacing: .18em;
+            color: rgba(163, 194, 207, .75);
+            letter-spacing: .2em;
             margin-top: 3px;
         }
 
@@ -215,19 +159,23 @@
             font-weight: 700;
             line-height: 1.38;
             letter-spacing: .02em;
-            color: var(--navy);
+            color: #f4fcff;
             position: relative;
             z-index: 1;
+            text-shadow: 0 2px 18px rgba(0, 18, 26, .45);
         }
 
         .brand-title em {
             font-style: normal;
-            color: var(--gold);
+            background: linear-gradient(96deg, var(--cyan) 0%, var(--mint) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
         }
 
         .brand-desc {
             margin: 16px 0 0;
-            color: var(--muted);
+            color: rgba(178, 206, 218, .85);
             font-size: 13.5px;
             line-height: 1.9;
             max-width: 380px;
@@ -256,28 +204,28 @@
             border-radius: 11px;
             display: grid;
             place-items: center;
-            background: var(--surface);
-            border: 1px solid var(--line);
             flex: none;
+            background: rgba(34, 211, 238, .08);
+            border: 1px solid rgba(125, 211, 252, .22);
         }
 
         .feature .ico svg {
             width: 19px;
             height: 19px;
-            stroke: var(--navy2);
+            stroke: var(--cyan);
         }
 
         .feature h4 {
             margin: 0 0 4px;
             font-size: 13.5px;
             font-weight: 600;
-            color: var(--text);
+            color: #eaf8fd;
         }
 
         .feature p {
             margin: 0;
             font-size: 12.5px;
-            color: var(--muted);
+            color: rgba(163, 194, 207, .82);
             line-height: 1.7;
         }
 
@@ -293,9 +241,9 @@
 
         .chip {
             font-size: 11.5px;
-            color: var(--muted);
-            border: 1px solid var(--line2);
-            background: rgba(255, 255, 255, .7);
+            color: rgba(178, 206, 218, .9);
+            border: 1px solid rgba(125, 211, 252, .22);
+            background: rgba(255, 255, 255, .04);
             padding: 6px 12px;
             border-radius: 999px;
             letter-spacing: .06em;
@@ -308,6 +256,7 @@
             flex-direction: column;
             justify-content: center;
             min-width: 0;
+            background: linear-gradient(200deg, rgba(6, 30, 42, .35), rgba(4, 22, 31, .58));
         }
 
         .panel h2 {
@@ -315,6 +264,7 @@
             font-size: 23px;
             font-weight: 700;
             letter-spacing: .01em;
+            color: #f4fcff;
         }
 
         .panel .subtitle {
@@ -333,17 +283,55 @@
         }
 
         .alert-error {
-            background: #fef2f2;
-            color: #991b1b;
-            border: 1px solid #fecaca;
+            background: rgba(239, 68, 68, .12);
+            color: var(--danger);
+            border: 1px solid rgba(248, 113, 113, .35);
         }
 
         .alert-notice {
-            background: #f0f9ff;
-            color: #0369a1;
-            border: 1px solid #bae6fd;
+            background: rgba(34, 211, 238, .1);
+            color: #a5f3fc;
+            border: 1px solid rgba(34, 211, 238, .32);
         }
 
+        /* ===== 登录方式切换 ===== */
+        .tabs {
+            display: flex;
+            gap: 6px;
+            padding: 4px;
+            margin: 0 0 22px;
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+        }
+
+        .tab {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 0;
+            border: none;
+            border-radius: 9px;
+            background: none;
+            font-family: inherit;
+            font-size: 13.5px;
+            color: var(--muted);
+            cursor: pointer;
+            transition: background .2s, color .2s, box-shadow .2s;
+        }
+
+        .tab:hover { color: #eaf8fd; }
+
+        .tab.active {
+            background: rgba(34, 211, 238, .14);
+            color: #ecfeff;
+            font-weight: 600;
+            box-shadow: inset 0 0 0 1px rgba(34, 211, 238, .28);
+        }
+
+        /* ===== 字段 ===== */
         .field { margin-bottom: 16px; }
 
         .field > label {
@@ -371,22 +359,23 @@
         .input-wrap input {
             width: 100%;
             height: 46px;
-            background: var(--surface);
-            border: 1px solid var(--line2);
-            border-radius: 12px;
             padding: 0 46px 0 42px;
+            border-radius: 12px;
+            border: 1px solid var(--line2);
+            background: rgba(2, 18, 26, .55);
             color: var(--text);
             font-size: 14px;
             font-family: inherit;
             outline: none;
-            transition: border-color .2s, box-shadow .2s;
+            transition: border-color .2s, box-shadow .2s, background .2s;
         }
 
-        .input-wrap input::placeholder { color: var(--muted2); }
+        .input-wrap input::placeholder { color: rgba(126, 157, 171, .75); }
 
         .input-wrap input:focus {
-            border-color: var(--navy2);
-            box-shadow: 0 0 0 3px rgba(43, 76, 140, .14);
+            background: rgba(2, 22, 32, .78);
+            border-color: rgba(34, 211, 238, .55);
+            box-shadow: 0 0 0 3px rgba(34, 211, 238, .14);
         }
 
         .input-wrap .eye {
@@ -409,9 +398,9 @@
             stroke: var(--muted2);
         }
 
-        .input-wrap .eye:hover svg { stroke: var(--text); }
+        .input-wrap .eye:hover svg { stroke: var(--cyan); }
 
-        /* 验证码行：与输入框同高，右侧图片点击刷新 */
+        /* 验证码行 */
         .captcha-row {
             display: flex;
             gap: 12px;
@@ -427,102 +416,10 @@
             height: 46px;
             border-radius: 12px;
             border: 1px solid var(--line2);
-            background: var(--surface2);
+            background: rgba(255, 255, 255, .06);
             cursor: pointer;
             object-fit: cover;
             flex: none;
-        }
-
-        .submit {
-            width: 100%;
-            height: 48px;
-            margin-top: 8px;
-            border: none;
-            border-radius: 12px;
-            background: linear-gradient(135deg, var(--navy), var(--navy2));
-            color: #fff;
-            font-size: 15px;
-            font-weight: 600;
-            letter-spacing: .08em;
-            font-family: inherit;
-            cursor: pointer;
-            transition: filter .2s, transform .1s, box-shadow .2s;
-            box-shadow: 0 10px 22px rgba(30, 58, 95, .18);
-        }
-
-        .submit:hover {
-            filter: brightness(1.08);
-            box-shadow: 0 12px 26px rgba(30, 58, 95, .26);
-        }
-
-        .submit:active { transform: scale(.995); }
-
-        /* ===== 登录方式切换 ===== */
-        .tabs {
-            display: flex;
-            gap: 6px;
-            padding: 4px;
-            margin: 0 0 22px;
-            background: var(--surface3);
-            border: 1px solid var(--line);
-            border-radius: 12px;
-        }
-
-        .tab {
-            flex: 1;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            padding: 10px 0;
-            border: none;
-            border-radius: 9px;
-            background: none;
-            font-family: inherit;
-            font-size: 13.5px;
-            color: var(--muted);
-            cursor: pointer;
-            transition: background .2s, color .2s, box-shadow .2s;
-        }
-
-        .tab:hover { color: var(--text); }
-
-        .tab.active {
-            background: var(--surface);
-            color: var(--navy);
-            font-weight: 600;
-            box-shadow: 0 2px 8px rgba(27, 36, 51, .08);
-        }
-
-        /* 「建设中」小标签：说明这是已规划但未接入的能力 */
-        .tab .soon {
-            font-size: 10px;
-            font-weight: 400;
-            line-height: 1.6;
-            padding: 1px 6px;
-            border-radius: 999px;
-            color: var(--gold);
-            background: rgba(184, 137, 61, .12);
-            border: 1px solid rgba(184, 137, 61, .28);
-        }
-
-        /* 面板内的说明条：默认是静态提示，被点击后高亮为警示态 */
-        .pane-note {
-            margin: 12px 0 0;
-            padding: 10px 12px;
-            font-size: 12px;
-            line-height: 1.7;
-            color: var(--muted2);
-            background: var(--surface2);
-            border: 1px dashed var(--line2);
-            border-radius: 10px;
-        }
-
-        .pane-note.alerted {
-            color: #92400e;
-            background: #fffbeb;
-            border-style: solid;
-            border-color: #fde68a;
         }
 
         .btn-code {
@@ -530,27 +427,74 @@
             height: 46px;
             padding: 0 16px;
             border-radius: 12px;
-            border: 1px solid var(--line2);
-            background: var(--surface);
+            border: 1px solid rgba(125, 211, 252, .3);
+            background: rgba(34, 211, 238, .08);
             font-family: inherit;
             font-size: 13px;
-            color: var(--navy2);
+            color: #a5f3fc;
             cursor: pointer;
-            transition: background .2s, color .2s;
+            transition: background .2s, border-color .2s;
         }
 
-        .btn-code:hover { background: var(--surface2); }
+        .btn-code:hover {
+            background: rgba(34, 211, 238, .16);
+            border-color: rgba(34, 211, 238, .5);
+        }
 
-        /* 第三方登录 */
+        /* 主按钮：青色渐变 + 深色字，在深底上更亮 */
+        .submit {
+            width: 100%;
+            height: 48px;
+            margin-top: 8px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #22d3ee 0%, #38bdf8 100%);
+            color: #04222e;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            font-family: inherit;
+            cursor: pointer;
+            transition: filter .2s, transform .1s, box-shadow .2s;
+            box-shadow: 0 12px 28px rgba(14, 165, 233, .3);
+        }
+
+        .submit:hover {
+            filter: brightness(1.07);
+            box-shadow: 0 16px 34px rgba(14, 165, 233, .4);
+        }
+
+        .submit:active { transform: translateY(1px); }
+
+        /* 面板说明：默认隐藏，只在交互后出现 */
+        .pane-note {
+            margin: 12px 0 0;
+            padding: 10px 12px;
+            font-size: 12px;
+            line-height: 1.7;
+            color: var(--muted2);
+            background: rgba(255, 255, 255, .04);
+            border: 1px dashed rgba(125, 211, 252, .22);
+            border-radius: 10px;
+        }
+
+        .pane-note.alerted {
+            color: #fde68a;
+            background: rgba(251, 191, 36, .1);
+            border-style: solid;
+            border-color: rgba(251, 191, 36, .32);
+        }
+
+        /* ===== 其他登录方式 ===== */
         .federated { margin: 22px 0 0; }
 
         .federated-divider {
             display: flex;
             align-items: center;
             gap: 14px;
-            color: var(--muted2);
-            font-size: 12px;
             margin: 0 0 16px;
+            font-size: 12px;
+            color: var(--muted2);
         }
 
         .federated-divider::before,
@@ -569,7 +513,6 @@
 
         .federated-btn {
             flex: 1 1 0;
-            /* 允许收缩到内容宽度以下但文字不折行，否则「政务网认证」会被拆成两行 */
             min-width: 0;
             height: 46px;
             white-space: nowrap;
@@ -577,44 +520,28 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
+            padding: 0 10px;
             border: 1px solid var(--line);
             border-radius: 12px;
-            background: var(--surface);
+            background: rgba(255, 255, 255, .03);
             color: var(--muted);
+            font-family: inherit;
             font-size: 13px;
             text-decoration: none;
-            transition: border-color .2s, color .2s, transform .05s;
+            cursor: pointer;
+            transition: background .2s, border-color .2s, color .2s;
         }
 
         .federated-btn:hover {
-            border-color: var(--line2);
-            color: var(--text);
+            background: rgba(34, 211, 238, .1);
+            border-color: rgba(34, 211, 238, .38);
+            color: #ecfeff;
         }
 
         .federated-btn:active { transform: translateY(1px); }
 
-        /* 规划中的登录方式：虚线边框 + 弱化配色，点击只提示不跳转 */
-        .federated-btn.soon {
-            cursor: default;
-            color: var(--muted2);
-            background: var(--surface2);
-            border-style: dashed;
-        }
-
-        .federated-btn.soon:hover {
-            border-color: var(--line2);
-            color: var(--muted);
-        }
-
-        .federated-btn.soon em {
-            font-style: normal;
-            white-space: nowrap;
-            font-size: 10px;
-            padding: 1px 6px;
-            border-radius: 999px;
-            color: var(--gold);
-            background: rgba(184, 137, 61, .12);
-        }
+        /* 尚未接入的方式：与可用入口同形态，仅色值略暗 */
+        .federated-btn.soon { color: rgba(163, 194, 207, .72); }
 
         .federated-btn img {
             width: 18px;
@@ -625,31 +552,31 @@
         .hint {
             margin-top: 24px;
             font-size: 12px;
-            color: var(--muted2);
             line-height: 1.75;
+            color: var(--muted2);
         }
 
         @media (max-width: 900px) {
             .shell { grid-template-columns: 1fr; max-width: 480px; }
             .brand { display: none; }
-            .panel { padding: 40px 30px; }
+            .panel {
+                padding: 40px 30px;
+                background: linear-gradient(200deg, rgba(6, 30, 42, .5), rgba(4, 22, 31, .72));
+            }
         }
 
         @media (max-width: 480px) {
             body { padding: 18px 14px; }
             .panel { padding: 32px 22px; }
             .captcha-row img { width: 104px; }
-            .tab { font-size: 12.5px; gap: 4px; padding: 9px 0; }
-            .tab .soon { display: none; }
+            .tab { font-size: 12.5px; padding: 9px 0; }
         }
     </style>
 </head>
 <body>
 <div class="bg" aria-hidden="true">
-    <span class="orb orb-1"></span>
-    <span class="orb orb-2"></span>
-    <span class="orb orb-3"></span>
-    <div class="grid"></div>
+    <div class="photo"></div>
+    <div class="scrim"></div>
 </div>
 
 <main class="shell">
@@ -731,7 +658,7 @@
             <button type="button" class="tab active" data-tab="pwd" role="tab"
                     aria-selected="true" aria-controls="pane-pwd">账号密码登录</button>
             <button type="button" class="tab" data-tab="sms" role="tab"
-                    aria-selected="false" aria-controls="pane-sms">短信验证码登录<span class="soon">建设中</span></button>
+                    aria-selected="false" aria-controls="pane-sms">短信验证码登录</button>
         </div>
 
         <div id="pane-pwd" role="tabpanel" aria-labelledby="tab-pwd">
@@ -820,12 +747,10 @@
                 </div>
                 <button class="submit" type="submit">登 录</button>
             </form>
-            <p class="pane-note" id="smsNote">
-                短信验证码登录为规划中的扩展模块：需要接入短信通道，并为账号绑定手机号。当前仅展示交互形态，暂不可登录。
-            </p>
+            <p class="pane-note" id="smsNote" hidden></p>
         </div>
 
-        <!-- 其他登录方式：已启用的身份源在此渲染，未接入的方式以占位形式一并展示 -->
+        <!-- 其他登录方式：已启用的身份源在此渲染，未接入的方式同样占位展示 -->
         <div class="federated">
             <div class="federated-divider"><span>其他登录方式</span></div>
             <div class="federated-buttons">
@@ -835,15 +760,9 @@
                     <img th:if="${p.icon}" th:src="${p.icon}" alt=""/>
                     <span th:text="${p.name}">第三方登录</span>
                 </a>
-                <button type="button" class="federated-btn soon" data-soon="数字证书">
-                    数字证书<em>即将开放</em>
-                </button>
-                <button type="button" class="federated-btn soon" data-soon="扫码登录">
-                    扫码登录<em>即将开放</em>
-                </button>
-                <button type="button" class="federated-btn soon" data-soon="政务网认证">
-                    政务网认证<em>即将开放</em>
-                </button>
+                <button type="button" class="federated-btn soon" data-soon="数字证书">数字证书</button>
+                <button type="button" class="federated-btn soon" data-soon="扫码登录">扫码登录</button>
+                <button type="button" class="federated-btn soon" data-soon="政务网认证">政务网认证</button>
             </div>
             <p class="pane-note" id="soonNote" hidden></p>
         </div>
@@ -857,7 +776,7 @@
 
 <script>
     (function () {
-        // 密码可见性切换：仅切换 input 类型与图标描边，不改变表单提交行为
+        // 密码可见性切换：只改 input 类型，不影响表单提交
         var toggle = document.getElementById('togglePwd');
         var pwd = document.getElementById('password');
         if (toggle && pwd) {
@@ -868,7 +787,7 @@
             });
         }
 
-        // 验证码点击刷新（加时间戳避免浏览器缓存）
+        // 验证码图片点击刷新
         var captchaImage = document.getElementById('captchaImage');
         if (captchaImage) {
             captchaImage.addEventListener('click', function () {
@@ -902,7 +821,7 @@
             activateTab('sms');
         }
 
-        // ===== 未接入的方式：只提示，不发请求 =====
+        // ===== 未接入的方式：交互时给出提示，不发请求 =====
         function remind(el, text) {
             if (!el) {
                 return;
@@ -918,21 +837,21 @@
         if (smsForm) {
             smsForm.addEventListener('submit', function (event) {
                 event.preventDefault();
-                remind(smsNote, '短信验证码登录尚不可用：后端扩展模块未接入，请使用账号密码登录。');
+                remind(smsNote, '短信验证码登录暂未开放，请使用账号密码登录。');
             });
         }
 
         var sendBtn = document.getElementById('sendSmsCode');
         if (sendBtn) {
             sendBtn.addEventListener('click', function () {
-                remind(smsNote, '短信通道尚未配置，无法下发验证码。');
+                remind(smsNote, '短信通道尚未开通，无法下发验证码。');
             });
         }
 
         var soonNote = document.getElementById('soonNote');
         Array.prototype.forEach.call(document.querySelectorAll('[data-soon]'), function (btn) {
             btn.addEventListener('click', function () {
-                remind(soonNote, '「' + btn.dataset.soon + '」为规划中的登录方式，尚未接入。');
+                remind(soonNote, '「' + btn.dataset.soon + '」登录暂未开放。');
             });
         });
     })();

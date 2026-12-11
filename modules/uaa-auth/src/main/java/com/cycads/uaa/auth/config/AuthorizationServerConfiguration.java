@@ -115,6 +115,8 @@ public class AuthorizationServerConfiguration {
                                                         UaaLoginFailureHandler failureHandler) throws Exception {
         http
                 .securityMatcher("/login", "/logout", "/captcha", "/error", "/access-denied", "/favicon.ico",
+                        // 登录页背景图等静态资源：与登录页同属一条链，避免被 requireAll 拦成 302
+                        "/login-bg.jpg",
                         "/federated/**")
                 .authorizeHttpRequests((authorize) -> authorize.anyRequest().permitAll())
                 .formLogin((form) -> form
